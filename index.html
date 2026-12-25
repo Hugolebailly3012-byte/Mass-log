@@ -195,12 +195,22 @@ function conseil(x,sid,id){
 /* --- semaine dans les clous --- */
 const SUI=[['kcal','Calories','kcal',0,'de calories'],['prot','Protéines','g',0,'de protéines'],['pas','Pas','pas',0,''],['eau','Eau','L',1,"d'eau"],['sommeil','Sommeil','h',1,'de sommeil']];
 let semG=null;
-const COUL=['var(--ink)','var(--n1)','var(--n2)','var(--n3)','var(--n4)'],SOUPLE={gluc:530,lip:70};
+const COUL=['var(--ink)','var(--n1)','var(--n2)','var(--n3)','var(--n4)'];
+/* cible brute [min, max] ; deux fois le même chiffre = un chiffre précis, avec 4 % de marge de chaque côté */
+const brut=k=>(obj().cibles||{})[k],f1=n=>F(n,n%1?1:0),point=k=>{const c=brut(k);return c&&c[0]!=null&&c[0]===c[1]?c[0]:null};
+const cib=k=>{const p=point(k);return p!=null?[p*.96,p*1.04]:brut(k)};
+const lab=k=>{const c=brut(k),p=point(k);return p!=null?f1(p):c?.[0]==null?'':c[1]?`${f1(c[0])} – ${f1(c[1])}`:`${f1(c[0])} min`};
+/* glucides : vide = le reste des calories une fois les protéines et les lipides comptés */
+function repere(k){
+  const v=obj().reperes?.[k];if(v!=null)return v;if(k==='lip')return 70;if(k!=='gluc')return null;
+  const c=brut('kcal'),p=brut('prot');if(c?.[0]==null||p?.[0]==null)return null;
+  return Math.max(0,Math.round(((c[1]?(c[0]+c[1])/2:c[0])-p[0]*4-repere('lip')*9)/40)*10);
+}
 /* 1 dans la cible, 2 tout près (10 %), 3 à côté (25 %), 4 loin. Glucides et lipides : 15 % de marge en plus. */
 function niveau(k,m){
-  if(m==null)return 0;const c=(obj().cibles||{})[k];let e,t=.02;
+  if(m==null)return 0;const c=cib(k);let e,t=.02;
   if(c?.[0]!=null)e=m<c[0]?1-m/c[0]:c[1]&&m>c[1]?m/c[1]-1:0;
-  else{const q=(obj().reperes||SOUPLE)[k];if(!q)return 0;e=Math.abs(m/q-1);t=.15}
+  else{const q=repere(k);if(!q)return 0;e=Math.abs(m/q-1);t=.15}
   return e<=t?1:e<=(t>.1?.25:.1)?2:e<=(t>.1?.4:.25)?3:4;
 }
 /* note d'une journée, sur 10 points, calories d'abord */
@@ -208,10 +218,10 @@ const PTS=[['kcal',3,'calories'],['prot',2,'protéines'],['sommeil',2,'sommeil']
 function score(d){
   const j=S.jours[d]||{},manque=[],reste=[],trop=[];let p=0,pn=0,n=0,tot=0;
   for(const[k,w,nom]of PTS){
-    const c=(obj().cibles||{})[k],v=j[k];if(k!=='poids'&&c?.[0]==null)continue;tot+=w;
+    const c=cib(k),pt=point(k),v=j[k];if(k!=='poids'&&c?.[0]==null)continue;tot+=w;
     if(v==null){manque.push(nom);continue}
     const q=k==='poids'?1:v<c[0]?v/c[0]:c[1]&&v>c[1]?Math.max(0,1-2*(v/c[1]-1)):1;
-    if(k!=='poids'&&niveau(k,v)>1)(v<c[0]?reste:trop).push(v<c[0]?`${F(c[0]-v,/eau|sommeil/.test(k)?1:0)} ${({kcal:'kcal',prot:'g de protéines',sommeil:'h de sommeil',pas:'pas',eau:"L d'eau"})[k]}`:nom);
+    if(k!=='poids'&&niveau(k,v)>1)(v<c[0]?reste:trop).push(v<c[0]?`${F((pt??c[0])-v,/eau|sommeil/.test(k)?1:0)} ${({kcal:'kcal',prot:'g de protéines',sommeil:'h de sommeil',pas:'pas',eau:"L d'eau"})[k]}`:nom);
     p+=q*w;pn+=w;n++;
   }
   return{pc:Math.round(p/(tot||1)*100),q:pn?p/pn*100:0,n,manque,reste,trop,juge:j.kcal!=null&&n>=3};
@@ -234,13 +244,13 @@ function scoreHtml(d){
   return`<div class="score" role="status"><svg viewBox="0 0 84 84" role="img" aria-label="${x.pc} % complété"><circle cx="42" cy="42" r="36" fill="none" stroke="var(--line)" stroke-width="8"/>${x.pc?`<circle cx="42" cy="42" r="36" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${L*x.pc/100} ${L*2}" transform="rotate(-90 42 42)"/>`:''}<text x="42" y="50" text-anchor="middle">${x.pc}<tspan font-size="13">%</tspan></text></svg><div><b>${T}</b><p>${E(P||`Complétée à ${x.pc} %.`)}</p></div></div>`;
 }
 function suivi(k,l){
-  const c=(obj().cibles||{})[k]||[null,null],t=auj(),J=[0,1,2,3,4,5,6].map(i=>{const d=plus(l,i),v=S.jours[d]?.[k];return{d,v:v??null,cours:d===t&&!/sommeil|poids/.test(k)}});
+  const c=cib(k)||[null,null],t=auj(),J=[0,1,2,3,4,5,6].map(i=>{const d=plus(l,i),v=S.jours[d]?.[k];return{d,v:v??null,cours:d===t&&!/sommeil|poids/.test(k)}});
   const m=moy(J.filter(x=>!x.cours).map(x=>x.v)),[a,b]=c;
-  return{J,m,a,b,n:J.filter(x=>x.v!=null&&!x.cours).length,etat:m==null||a==null?0:m<a*.98?-1:b&&m>b*1.02?1:2};
+  const pt=point(k);return{J,m,a,b,pa:pt??a,pb:pt??b,n:J.filter(x=>x.v!=null&&!x.cours).length,etat:m==null||a==null?0:m<a*.98?-1:b&&m>b*1.02?1:2};
 }
 function phrase(l,court){
   const o=obj(),moins=[],trop=[],bon=[],et=a=>a.length>1?a.slice(0,-1).join(', ')+' et '+a[a.length-1]:a[0],w=semaine(l);
-  for(const[k,n,u,d,de]of SUI){const x=suivi(k,l);if(x.etat===-1)moins.push(k==='pas'?`${F(x.a-x.m)} pas`:k==='kcal'?`${F(x.a-x.m)} kcal`:`${F(x.a-x.m,d)} ${u} ${de}`);else if(x.etat===1)trop.push(k==='pas'?`${F(x.m-x.b)} pas`:k==='kcal'?`${F(x.m-x.b)} kcal`:`${F(x.m-x.b,d)} ${u} ${de}`);else if(x.etat===2)bon.push(n.toLowerCase())}
+  for(const[k,n,u,d,de]of SUI){const x=suivi(k,l);if(x.etat===-1)moins.push(k==='pas'?`${F(x.pa-x.m)} pas`:k==='kcal'?`${F(x.pa-x.m)} kcal`:`${F(x.pa-x.m,d)} ${u} ${de}`);else if(x.etat===1)trop.push(k==='pas'?`${F(x.m-x.pb)} pas`:k==='kcal'?`${F(x.m-x.pb)} kcal`:`${F(x.m-x.pb,d)} ${u} ${de}`);else if(x.etat===2)bon.push(n.toLowerCase())}
   const p=[];
   if(moins.length)p.push(`Il manque ${et(moins)} par jour en moyenne.`);
   if(trop.length)p.push(`Tu dépasses de ${et(trop)} par jour en moyenne.`);
@@ -253,7 +263,7 @@ function clousHtml(){
   const l=semG||lundi(auj()),o=obj(),w=semaine(l),c=o.seancesSem||4,cette=l===lundi(auj());
   return`<div class="row sp"><h2>${cette?'Ma semaine':`Semaine du ${dc(l)}`}</h2><div class="row"><button data-a="semg" data-n="-7" aria-label="Semaine précédente">←</button>${cette?'':'<button data-a="semg" data-n="7" aria-label="Semaine suivante">→</button>'}</div></div>
   <p class="avis">${E(phrase(l))}</p><p class="mut" style="margin-top:10px"><small>Zone grise : ta cible. Trait pointillé : ta moyenne. Rond vide : journée en cours, pas encore comptée. Vert : dans la cible. Jaune : tout près. Orange : à côté. Rouge : loin.</small></p>
-  <div class="clous">${[...SUI,['poids','Poids','kg',1]].map(([k,n,u,d])=>{const x=suivi(k,l),un=u==='pas'?'':' '+u,ci=x.a==null?'':x.b?`${F(x.a,x.a%1?1:0)} – ${F(x.b,x.b%1?1:0)}`:`${F(x.a,x.a%1?1:0)} min`;
+  <div class="clous">${[...SUI,['poids','Poids','kg',1]].map(([k,n,u,d])=>{const x=suivi(k,l),un=u==='pas'?'':' '+u,ci=lab(k);
     return`<div><div class="row"><h3>${n}</h3><b style="color:${COUL[niveau(k,x.m)]}">${x.m==null?'–':F(x.m,d)+un}</b>${ci?`<small class="mut">cible ${ci}</small>`:'<small class="mut">moyenne</small>'}</div><svg data-g="${k}" role="img" aria-label="${n} : moyenne ${F(x.m,d)}${un}${ci?', cible '+ci:''}"></svg></div>`}).join('')}
   <div><div class="row"><h3>Séances</h3><b class="${w.s>=c?'ok':''}">${w.s} sur ${c}</b></div><div class="dots">${Array.from({length:Math.max(c,w.s)},(_,i)=>`<i class="${i<w.s?'on':''}"></i>`).join('')}</div></div></div>`;
 }
@@ -304,8 +314,8 @@ function barreHtml(g){
   return`<div class="barre" role="img" aria-label="${E(g.nom)} : ${pct(g.pc)} %"><div class="tige"></div><div class="plein" style="width:${x(m)}%"></div>${P.map((p,i)=>{const h=34+i*42/Math.max(1,P.length-1),a=i?P[i-1]:d,q=Math.max(0,Math.min(100,(m-a)/(p-a)*100));return`<div class="disque" style="left:${x(p)}%;height:${h}px;top:${39-h/2}px"><i style="height:${q}%"></i></div><span style="left:${x(p)}%">${V(p)}</span>`}).join('')}</div>`;
 }
 function tuile(k,n,u,d){
-  const l=lundi(auj()),x=suivi(k,l),rep=(obj().reperes||SOUPLE)[k],co=COUL[niveau(k,x.m)],max=x.a!=null?(x.b?x.b*1.25:x.a*1.4):rep?rep*1.4:null,g=x.a==null&&rep?x.m-rep:x.m<x.a?x.m-x.a:x.b&&x.m>x.b?x.m-x.b:0;
-  const e=x.m==null||max==null?'':niveau(k,x.m)===1?'ok':(g<0?'−':'+')+F(Math.abs(g),d),ob=x.a!=null?(x.b?`${F(x.a,x.a%1?1:0)} – ${F(x.b,x.b%1?1:0)}`:`${F(x.a,x.a%1?1:0)} min`):rep?`≈ ${F(rep)}`:'';
+  const l=lundi(auj()),x=suivi(k,l),rep=repere(k),co=COUL[niveau(k,x.m)],max=x.a!=null?(x.b?x.b*1.25:x.a*1.4):rep?rep*1.4:null,g=x.a==null&&rep?x.m-rep:x.m<x.a?x.m-x.pa:x.b&&x.m>x.b?x.m-x.pb:0;
+  const e=x.m==null||max==null?'':niveau(k,x.m)===1?'ok':(g<0?'−':'+')+F(Math.abs(g),d),ob=x.a!=null?lab(k):rep?`≈ ${F(rep)}`:'';
   return`<button data-a="versg" data-l="${l}"><span class="l">${n}<b style="color:${co}">${e}</b></span><span class="v">${F(x.m,d)} <small>${u}</small></span><span class="jau">${x.a!=null?`<u style="left:${x.a/max*100}%;right:${x.b?100-x.b/max*100:0}%"></u>`:rep?`<u style="left:${rep*.85/max*100}%;right:${100-rep*1.15/max*100}%"></u>`:''}<s style="background:${co};width:${max&&x.m!=null?Math.min(100,x.m/max*100):0}%"></s></span>${ob?`<span class="o">objectif ${ob}</span>`:''}</button>`;
 }
 function tuileS(l,w,c){
@@ -329,8 +339,8 @@ const tete=()=>{if(vue()==='accueil'&&pret)$('vue').innerHTML=accHtml()};
 /* --- vue Jour --- */
 const CH=[['poids','Poids à jeun','kg'],['kcal','Calories','kcal'],['prot','Protéines','g'],['gluc','Glucides','g'],['lip','Lipides','g'],['eau','Eau','L'],['pas','Pas',''],['sommeil','Sommeil','h']];
 function jauge(k,v){
-  const c=(obj().cibles||{})[k];if(!c)return'';const[a,b]=c,t=b?`${F(a,a%1?1:0)} – ${F(b,b%1?1:0)}`:`${F(a,a%1?1:0)} minimum`;
-  let s='Cible '+t;if(v!=null)s=v<a?`Encore ${F(a-v,(a-v)%1?1:0)} pour la cible`:b&&v>b?`Au-dessus de ${F(b,b%1?1:0)}`:'Dans la cible';
+  const c=cib(k);if(!c)return'';const[a,b]=c,p=point(k);
+  let s='Cible '+lab(k).replace(' min',' minimum');if(v!=null)s=v<a?`Encore ${f1(Math.round(((p??a)-v)*10)/10)} pour la cible`:b&&v>b?`Au-dessus de ${f1(p??b)}`:'Dans la cible';
   return`<i><b style="width:${Math.min(100,(v||0)/a*100)}%;background:${v==null||v<a*.98?'var(--ink)':COUL[niveau(k,v)]}"></b></i>${s}`;
 }
 const estim=j=>j.prot!=null&&j.gluc!=null&&j.lip!=null?Math.round(j.prot*4+j.gluc*4+j.lip*9):null;
@@ -526,8 +536,8 @@ function vProgramme(){
    <div class="row" style="margin-top:8px"><button data-a="haut" data-i="${i}" data-k="${k}">Monter</button><button data-a="bas" data-i="${i}" data-k="${k}">Descendre</button><button class="lk" data-a="pdel" data-i="${i}" data-k="${k}">Retirer</button></div></details>`).join('')}
    <button class="lk" data-a="padd" data-i="${i}">Ajouter un exercice</button></section>`).join('')}
   <section><h2>Mes repas</h2>${favoris().map((x,i)=>`<details data-d="f${i}"><summary>${E(x.nom)}<span class="r">${F(x.kcal)} kcal</span></summary><div class="ed" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="w">${ch(`f-${i}-nom`,'Nom',x.nom,`data-f="nom" data-i="${i}"`)}</div>${MAC.map(k=>ch(`f-${i}-${k}`,CH.find(c=>c[0]===k)[1],V(x[k]),`data-f="${k}" data-i="${i}" inputmode="decimal"`)).join('')}</div><button class="lk" data-a="fdel" data-i="${i}">Supprimer ce repas</button></details>`).join('')||'<p class="mut">Tes repas créés dans Jour apparaîtront ici.</p>'}</section>
-  <section><h2>Cibles de la semaine</h2><div class="ed">
-   ${ch('o-sem','Séances / sem.',V(o.seancesSem||4),'data-o="seancesSem"')}${ch('e-gluc','Glucides (g)',V((o.reperes||{gluc:530}).gluc),'data-e="gluc" inputmode="decimal"')}${ch('e-lip','Lipides (g)',V((o.reperes||{lip:70}).lip),'data-e="lip" inputmode="decimal"')}
+  <section><h2>Cibles de la semaine</h2><p class="mut" style="margin-bottom:12px">Pour viser un chiffre précis, mets-le en min et en max. Glucides vides : l'appli met le reste des calories.</p><div class="ed">
+   ${ch('o-sem','Séances / sem.',V(o.seancesSem||4),'data-o="seancesSem"')}${ch('e-gluc','Glucides (g)',V(o.reperes?.gluc),`data-e="gluc" inputmode="decimal" placeholder="auto : ${repere('gluc')??'–'}"`)}${ch('e-lip','Lipides (g)',V(repere('lip')),'data-e="lip" inputmode="decimal"')}
    ${[['kcal','Calories'],['prot','Protéines (g)'],['pas','Pas'],['eau','Eau (L)'],['sommeil','Sommeil (h)']].map(([k,l])=>`<div class="w ed" style="grid-template-columns:repeat(2,minmax(0,1fr))">${ch('t-'+k+'0',l+' min',V(c[k]?.[0]),`data-t="${k}" data-n="0" inputmode="decimal"`)}${ch('t-'+k+'1',l+' max',V(c[k]?.[1]),`data-t="${k}" data-n="1" inputmode="decimal"`)}</div>`).join('')}</div></section>
   ${o.regles?.length?`<section><h2>Tes règles</h2><ul>${o.regles.map(r=>`<li>${E(r)}</li>`).join('')}</ul></section>`:''}`;
 }
@@ -572,7 +582,7 @@ $('vue').addEventListener('change',e=>{
   else if(d.f){const l=clone(favoris()),x=l[d.i];if(d.f==='nom'){if(!t.value.trim()){t.value=x.nom;return}x.nom=t.value.trim()}else{const n=N(t.value);if(n==null)delete x[d.f];else x[d.f]=n}sauve('config','repas',{liste:l})}
   else if(d.p){const p=clone(prog()),x=p.seances[d.i].exos[d.k];const n=/series|repos/.test(d.p)?Math.round(N(t.value)||0):t.value.trim();if(!n&&!/note|muscle/.test(d.p)){t.value=x[d.p];return}x[d.p]=d.p==='series'?Math.min(12,n):n;sauve('config','programme',p)}
   else if(d.o){const o=clone(obj());const n=N(t.value);if(!n){t.value=V(o[d.o]);return}o[d.o]=n;sauve('config','objectif',o)}
-  else if(d.e){const o=clone(obj());o.reperes={gluc:530,lip:70,...o.reperes,[d.e]:N(t.value)};sauve('config','objectif',o)}
+  else if(d.e){const o=clone(obj());o.reperes={...o.reperes,[d.e]:N(t.value)};sauve('config','objectif',o);if($('e-gluc'))$('e-gluc').placeholder='auto : '+(repere('gluc')??'–')}
   else if(d.b){const l=clone(buts()),b=l[d.i];if(d.b==='paliers')b.paliers=t.value.split(/[\s;]+/).map(N).filter(Boolean);else if(d.b==='type'){b.type=t.value;b.depart=null;b.paliers=[];b.cle=b.type==='exo'?prog().seances[0]?.exos[0]?.nom||'Développé couché barre':b.type==='mens'?'bras':undefined}else if(d.b==='cle'){b.cle=t.value;b.depart=null}else{const n=N(t.value);if(d.b==='cible'&&!n||n!=null&&n===(d.b==='cible'?b.depart:b.cible)){t.value=V(b[d.b]);return}b[d.b]=n}majButs(l);if(/type|cle/.test(d.b)){t.blur();rendu()}}
   else if(d.t){const o=clone(obj());(o.cibles??={})[d.t]??=[0,null];o.cibles[d.t][d.n]=N(t.value);if(o.cibles[d.t][0]==null)delete o.cibles[d.t];sauve('config','objectif',o)}
 });
