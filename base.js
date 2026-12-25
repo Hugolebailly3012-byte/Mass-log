@@ -1,6 +1,6 @@
 /* Remplace la base de Claude par Supabase, avec copie locale pour marcher sans réseau. */
 {
-const C=window.MUSCU||{},URL_=String(C.url||'').trim().replace(/\/+$/,''),CLE=String(C.cle||'').trim();
+const C=window.MUSCU||{},URL_=String(C.url||'').trim().replace(/^(https:\/\/[^\/]+).*$/,'$1'),CLE=String(C.cle||'').trim();
 const lit=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},ecrit=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 let ses=lit('muscu-session',null),docs=lit('muscu-docs',{}),file=lit('muscu-file',{}),num=Date.now();
 const ecoute={},$=i=>document.getElementById(i),statut=t=>setTimeout(()=>{$('etat').textContent=t},0);
