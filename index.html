@@ -6,7 +6,7 @@
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icone-180.png"><meta name="apple-mobile-web-app-title" content="Muscu"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#0c0d10;--ink:#f4f5f7;--mut:#a9adb5;--line:#2f323a;--soft:#17191e;--red:#ff5a45;--acc:#ff7a68;--blue:#f4f5f7}
+:root{color-scheme:dark;--bg:#0c0d10;--ink:#f4f5f7;--mut:#a9adb5;--line:#2f323a;--soft:#17191e;--red:#ff5a45;--acc:#ff7a68;--blue:#f4f5f7;--n1:#4fd987;--n2:#f7d447;--n3:#ff9d42;--n4:#ff4d4d}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Display",system-ui,sans-serif;overflow-x:clip;padding-bottom:150px}html{scroll-padding-bottom:130px}
 h1,h2,h3,.n{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0}
@@ -42,6 +42,9 @@ body[data-s] :is(header,nav),body[data-s] #sortie{display:none}
 .tuiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .tuiles button{background:var(--soft);border:0;border-radius:16px;padding:11px 14px 14px;text-align:left;font-weight:500;display:grid;gap:7px}
 .tuiles .l{display:flex;justify-content:space-between;gap:6px;font-size:14px;color:var(--mut)}.tuiles .l b{color:var(--ink)}.tuiles .l b.ko{color:var(--acc)}
+.tuiles .o{font-size:13px;color:var(--mut)}
+.score{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px;align-items:center;background:var(--soft);border-radius:16px;padding:14px 16px}.score svg{display:block;width:84px;height:84px}.score svg text{font:700 24px "Red Hat Display",sans-serif;fill:var(--ink)}.score b{font-size:17px;display:block}.score p{font-size:15px;color:var(--mut)}
+.pt{width:22px;height:4px;border-radius:2px;margin-top:3px}
 .tuiles .v{font-size:25px;line-height:1.05;font-weight:700;white-space:nowrap}.tuiles .v small{font-size:14px;font-weight:500;color:var(--mut)}
 </style>
 <header><div class="in top"><h1 id="titre">Accueil</h1><span id="etat" role="status">Chargement…</span><a href="#programme">Réglages</a></div></header>
@@ -192,6 +195,44 @@ function conseil(x,sid,id){
 /* --- semaine dans les clous --- */
 const SUI=[['kcal','Calories','kcal',0,'de calories'],['prot','Protéines','g',0,'de protéines'],['pas','Pas','pas',0,''],['eau','Eau','L',1,"d'eau"],['sommeil','Sommeil','h',1,'de sommeil']];
 let semG=null;
+const COUL=['var(--ink)','var(--n1)','var(--n2)','var(--n3)','var(--n4)'],SOUPLE={gluc:530,lip:70};
+/* 1 dans la cible, 2 tout près (10 %), 3 à côté (25 %), 4 loin. Glucides et lipides : 15 % de marge en plus. */
+function niveau(k,m){
+  if(m==null)return 0;const c=(obj().cibles||{})[k];let e,t=.02;
+  if(c?.[0]!=null)e=m<c[0]?1-m/c[0]:c[1]&&m>c[1]?m/c[1]-1:0;
+  else{const q=(obj().reperes||SOUPLE)[k];if(!q)return 0;e=Math.abs(m/q-1);t=.15}
+  return e<=t?1:e<=(t>.1?.25:.1)?2:e<=(t>.1?.4:.25)?3:4;
+}
+/* note d'une journée, sur 10 points, calories d'abord */
+const PTS=[['kcal',3,'calories'],['prot',2,'protéines'],['sommeil',2,'sommeil'],['pas',1,'pas'],['eau',1,'eau'],['poids',1,'poids']];
+function score(d){
+  const j=S.jours[d]||{},manque=[],reste=[],trop=[];let p=0,pn=0,n=0,tot=0;
+  for(const[k,w,nom]of PTS){
+    const c=(obj().cibles||{})[k],v=j[k];if(k!=='poids'&&c?.[0]==null)continue;tot+=w;
+    if(v==null){manque.push(nom);continue}
+    const q=k==='poids'?1:v<c[0]?v/c[0]:c[1]&&v>c[1]?Math.max(0,1-2*(v/c[1]-1)):1;
+    if(k!=='poids'&&niveau(k,v)>1)(v<c[0]?reste:trop).push(v<c[0]?`${F(c[0]-v,/eau|sommeil/.test(k)?1:0)} ${({kcal:'kcal',prot:'g de protéines',sommeil:'h de sommeil',pas:'pas',eau:"L d'eau"})[k]}`:nom);
+    p+=q*w;pn+=w;n++;
+  }
+  return{pc:Math.round(p/(tot||1)*100),q:pn?p/pn*100:0,n,manque,reste,trop,juge:j.kcal!=null&&n>=3};
+}
+const nivS=x=>x.q>=95?1:x.q>=80?2:x.q>=60?3:4;
+function scoreHtml(d){
+  const x=score(d),t=auj(),et=a=>a.length>1?a.slice(0,-1).join(', ')+' et '+a[a.length-1]:a[0]||'';let T,P='',c='var(--ink)';
+  if(d>t){T='Journée à venir';P='Rien à noter pour le moment.'}
+  else if(d===t){
+    if(x.pc>=95){T='Journée parfaite, continue !';c='var(--n1)'}
+    else{T=x.pc>=75?'Très bien parti, continue !':x.pc>=40?'Ça avance bien':x.n?'La journée est lancée':'Nouvelle journée';P=[x.reste.length?`Il te reste ${et(x.reste)}.`:'',x.manque.length?`À noter : ${et(x.manque)}.`:''].filter(Boolean).join(' ')}
+    if(x.trop.length)P+=` Au-dessus de la cible : ${et(x.trop)}. Le repas suivant est normal.`;
+  }else if(!x.n){T='Rien de noté';P="Un trou dans le journal n'est pas grave."}
+  else if(!x.juge){T='Journée incomplète';P=`Il manque ${et(x.manque)} pour la juger.`}
+  else{
+    const n=nivS(x);c=COUL[n];T=['','Journée parfaite, continue !','Bonne journée, continue','Journée moyenne','Journée hors cadre'][n];
+    P=[x.reste.length?`${n===1?'Seul détail : il':'Il'} a manqué ${et(x.reste)}.`:'',x.trop.length?`Au-dessus de la cible : ${et(x.trop)}.`:'',x.manque.length?`Pas noté : ${et(x.manque)}.`:'',n===4?'Une journée ne change rien : la suivante repart normalement.':''].filter(Boolean).join(' ');
+  }
+  const L=2*Math.PI*36;
+  return`<div class="score" role="status"><svg viewBox="0 0 84 84" role="img" aria-label="${x.pc} % complété"><circle cx="42" cy="42" r="36" fill="none" stroke="var(--line)" stroke-width="8"/>${x.pc?`<circle cx="42" cy="42" r="36" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${L*x.pc/100} ${L*2}" transform="rotate(-90 42 42)"/>`:''}<text x="42" y="50" text-anchor="middle">${x.pc}<tspan font-size="13">%</tspan></text></svg><div><b>${T}</b><p>${E(P||`Complétée à ${x.pc} %.`)}</p></div></div>`;
+}
 function suivi(k,l){
   const c=(obj().cibles||{})[k]||[null,null],t=auj(),J=[0,1,2,3,4,5,6].map(i=>{const d=plus(l,i),v=S.jours[d]?.[k];return{d,v:v??null,cours:d===t&&!/sommeil|poids/.test(k)}});
   const m=moy(J.filter(x=>!x.cours).map(x=>x.v)),[a,b]=c;
@@ -211,9 +252,9 @@ function phrase(l,court){
 function clousHtml(){
   const l=semG||lundi(auj()),o=obj(),w=semaine(l),c=o.seancesSem||4,cette=l===lundi(auj());
   return`<div class="row sp"><h2>${cette?'Ma semaine':`Semaine du ${dc(l)}`}</h2><div class="row"><button data-a="semg" data-n="-7" aria-label="Semaine précédente">←</button>${cette?'':'<button data-a="semg" data-n="7" aria-label="Semaine suivante">→</button>'}</div></div>
-  <p class="avis">${E(phrase(l))}</p><p class="mut" style="margin-top:10px"><small>Zone grise : ta cible. Trait pointillé : ta moyenne. Rond vide : journée en cours, pas encore comptée.</small></p>
+  <p class="avis">${E(phrase(l))}</p><p class="mut" style="margin-top:10px"><small>Zone grise : ta cible. Trait pointillé : ta moyenne. Rond vide : journée en cours, pas encore comptée. Vert : dans la cible. Jaune : tout près. Orange : à côté. Rouge : loin.</small></p>
   <div class="clous">${[...SUI,['poids','Poids','kg',1]].map(([k,n,u,d])=>{const x=suivi(k,l),un=u==='pas'?'':' '+u,ci=x.a==null?'':x.b?`${F(x.a,x.a%1?1:0)} – ${F(x.b,x.b%1?1:0)}`:`${F(x.a,x.a%1?1:0)} min`;
-    return`<div><div class="row"><h3>${n}</h3><b class="${x.etat===2?'ok':x.etat?'ko':''}">${x.m==null?'–':F(x.m,d)+un}</b>${ci?`<small class="mut">cible ${ci}</small>`:'<small class="mut">moyenne</small>'}</div><svg data-g="${k}" role="img" aria-label="${n} : moyenne ${F(x.m,d)}${un}${ci?', cible '+ci:''}"></svg></div>`}).join('')}
+    return`<div><div class="row"><h3>${n}</h3><b style="color:${COUL[niveau(k,x.m)]}">${x.m==null?'–':F(x.m,d)+un}</b>${ci?`<small class="mut">cible ${ci}</small>`:'<small class="mut">moyenne</small>'}</div><svg data-g="${k}" role="img" aria-label="${n} : moyenne ${F(x.m,d)}${un}${ci?', cible '+ci:''}"></svg></div>`}).join('')}
   <div><div class="row"><h3>Séances</h3><b class="${w.s>=c?'ok':''}">${w.s} sur ${c}</b></div><div class="dots">${Array.from({length:Math.max(c,w.s)},(_,i)=>`<i class="${i<w.s?'on':''}"></i>`).join('')}</div></div></div>`;
 }
 function clous(){
@@ -226,7 +267,7 @@ function clous(){
       let lo=Math.min(...R),hi=Math.max(...R);const e=(hi-lo)||hi*.1||1;lo-=e*.15;hi+=e*(x.b?.12:.3);const Y=q=>Math.max(18,Math.min(H-22,24+(hi-q)/(hi-lo)*(H-52)));
       if(x.a!=null){const y=x.b?Y(x.b):4;s=`<rect x="0" width="${W}" y="${y}" height="${Math.max(3,Y(x.a)-y)}" fill="var(--blue)" opacity=".16"/>`+s}
       if(x.m!=null)s+=`<line x1="0" x2="${W}" y1="${Y(x.m)}" y2="${Y(x.m)}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 5"/>`;
-      s+=x.J.map((q,i)=>{if(q.v==null)return'';const y=Y(q.v),bon=x.a==null||q.v>=x.a&&(!x.b||q.v<=x.b),c=x.a==null?'var(--ink)':bon?'var(--blue)':'var(--acc)';
+      s+=x.J.map((q,i)=>{if(q.v==null)return'';const y=Y(q.v),c=COUL[niveau(k,q.v)];
         return`<circle cx="${X(i)}" cy="${y}" r="6" fill="${q.cours?'var(--bg)':c}" stroke="${q.cours?'var(--mut)':'var(--bg)'}" stroke-width="2"/><text x="${X(i)}" y="${y-11}" text-anchor="middle" stroke="var(--bg)" stroke-width="4" paint-order="stroke">${F(q.v,d)}</text>`}).join('');
     }else s+=`<text class="j" x="0" y="50">Rien de noté cette semaine.</text>`;
     g.innerHTML=s;
@@ -262,39 +303,42 @@ function barreHtml(g){
   const P=L.filter(p=>(p-d)*sens>0&&(c-p)*sens>=0).sort((x,y)=>(x-y)*sens),x=v=>Math.max(0,Math.min(100,(v-d)/(c-d)*100)),m=g.act??d;
   return`<div class="barre" role="img" aria-label="${E(g.nom)} : ${pct(g.pc)} %"><div class="tige"></div><div class="plein" style="width:${x(m)}%"></div>${P.map((p,i)=>{const h=34+i*42/Math.max(1,P.length-1),a=i?P[i-1]:d,q=Math.max(0,Math.min(100,(m-a)/(p-a)*100));return`<div class="disque" style="left:${x(p)}%;height:${h}px;top:${39-h/2}px"><i style="height:${q}%"></i></div><span style="left:${x(p)}%">${V(p)}</span>`}).join('')}</div>`;
 }
-function tuile(k,n,u,d,plusTxt=''){
-  const l=lundi(auj()),x=suivi(k,l),rep=(obj().reperes||{gluc:530,lip:70})[k],a=x.a??rep,ko=x.etat===-1||x.etat===1,max=x.a!=null?(x.b?x.b*1.25:x.a*1.4):rep?rep*1.4:null;
-  const e=x.m==null?'':x.a==null?(rep?`repère ${F(rep)}`:''):x.etat===2?'ok':x.etat<0?'−'+F(x.a-x.m,d):'+'+F(x.m-x.b,d);
-  return`<button data-a="versg" data-l="${l}"><span class="l">${n}<b class="${ko?'ko':''}" ${x.a==null?'style="font-weight:500;color:inherit"':''}>${e}</b></span><span class="v">${F(x.m,d)} <small>${u}${plusTxt}</small></span><span class="jau">${x.a!=null?`<u style="left:${x.a/max*100}%;right:${x.b?100-x.b/max*100:0}%"></u>`:rep?`<u style="left:${rep/max*100}%;width:3px"></u>`:''}<s class="${ko?'ko':''}" style="width:${max&&x.m!=null?Math.min(100,x.m/max*100):0}%"></s></span></button>`;
+function tuile(k,n,u,d){
+  const l=lundi(auj()),x=suivi(k,l),rep=(obj().reperes||SOUPLE)[k],co=COUL[niveau(k,x.m)],max=x.a!=null?(x.b?x.b*1.25:x.a*1.4):rep?rep*1.4:null,g=x.a==null&&rep?x.m-rep:x.m<x.a?x.m-x.a:x.b&&x.m>x.b?x.m-x.b:0;
+  const e=x.m==null||max==null?'':niveau(k,x.m)===1?'ok':(g<0?'−':'+')+F(Math.abs(g),d),ob=x.a!=null?(x.b?`${F(x.a,x.a%1?1:0)} – ${F(x.b,x.b%1?1:0)}`:`${F(x.a,x.a%1?1:0)} min`):rep?`≈ ${F(rep)}`:'';
+  return`<button data-a="versg" data-l="${l}"><span class="l">${n}<b style="color:${co}">${e}</b></span><span class="v">${F(x.m,d)} <small>${u}</small></span><span class="jau">${x.a!=null?`<u style="left:${x.a/max*100}%;right:${x.b?100-x.b/max*100:0}%"></u>`:rep?`<u style="left:${rep*.85/max*100}%;right:${100-rep*1.15/max*100}%"></u>`:''}<s style="background:${co};width:${max&&x.m!=null?Math.min(100,x.m/max*100):0}%"></s></span>${ob?`<span class="o">objectif ${ob}</span>`:''}</button>`;
+}
+function tuileS(l,w,c){
+  const j=Math.max(0,ecart(auj(),plus(l,6))+1-(Object.values(S.seances).some(s=>s.date===auj()&&valide(s))?1:0)),m=c-w.s,co=COUL[m<=0?1:m<=j?2:m-j===1?3:4];
+  return`<button data-a="versg" data-l="${l}"><span class="l">Séances<b style="color:${co}">${m<=0?'ok':'encore '+m}</b></span><span class="v">${w.s} <small>faite${w.s>1?'s':''}</small></span><span class="jau"><s style="background:${co};width:${Math.min(100,w.s/c*100)}%"></s></span><span class="o">objectif ${c}</span></button>`;
 }
 function accHtml(){
   const B=buts().map(but);butI=Math.min(butI,B.length-1);const g=B[butI],R=2*Math.PI*120,n=g.pc==null?0:g.pc>=100?100:g.pc>0?Math.max(1,Math.floor(g.pc)):0,tr=R/100;
-  const l=lundi(auj()),w=semaine(l),c=obj().seancesSem||4,sel=suivi('sel',l).m,[r1,r2]=obj().rythme||[1,1.5],q=n=>{const x=new Date();x.setDate(x.getDate()+n*30.44);return x.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})};
+  const l=lundi(auj()),w=semaine(l),c=obj().seancesSem||4,[r1,r2]=obj().rythme||[1,1.5],q=n=>{const x=new Date();x.setDate(x.getDate()+n*30.44);return x.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})};
   return`<section><p class="acc-t">${E(g.nom)} : ${V(g.cible)} ${g.u}</p>
   <div class="anneau"><svg viewBox="0 0 268 268" role="img" aria-label="${pct(g.pc)} % de l'objectif"><circle cx="134" cy="134" r="120" fill="none" stroke="#33363d" stroke-width="20" stroke-dasharray="3 ${tr-3}" transform="rotate(-90 134 134)"/>${n?`<circle cx="134" cy="134" r="120" fill="none" stroke="var(--red)" stroke-width="20" stroke-dasharray="${`3 ${tr-3} `.repeat(n-1)}3 ${R}" transform="rotate(-90 134 134)"/>`:''}</svg>
    <div><b>${pct(g.pc)}<i> %</i></b><strong>${g.act==null?'à mesurer':F(g.act,1)+' '+g.u}</strong><small>${g.rest==null?'':g.pc>=100?'objectif atteint':`encore ${F(g.rest,1)} ${g.u}`}</small>${g.note&&g.act!=null?`<small>${g.note}</small>`:''}</div></div>
   ${barreHtml(g)}${g.act==null&&g.type==='exo'?`<p class="mut" style="text-align:center;margin-top:10px">Note une série de 12 reps ou moins pour lancer le calcul.</p>`:''}
   ${g.type==='poids'&&g.act!=null&&g.cible>g.act?`<p class="mut" style="text-align:center;margin-top:8px;text-wrap:balance"><small>À ${V(r1)} – ${V(r2)} kg par mois, arrivée entre ${q(g.rest/r2)} et ${q(g.rest/r1)}.</small></p>`:''}
   ${B.map((x,i)=>i===butI?'':`<button class="but" data-a="but" data-i="${i}"><span>${E(x.nom)} : ${V(x.cible)}&nbsp;${x.u}</span><em>${x.act==null?'à mesurer':pct(x.pc)+' %'}</em><span class="jau"><s class="ko" style="width:${x.pc||0}%"></s></span></button>`).join('')}</section>
-  <section><h2>Moyennes de la semaine</h2><p style="margin-bottom:14px">${E(phrase(l,1))}</p><div class="tuiles">${tuile('kcal','Calories','kcal',0)}${tuile('prot','Protéines','g',0)}${tuile('gluc','Glucides','g',0)}${tuile('lip','Lipides','g',0)}${tuile('pas','Pas','',0)}${tuile('sommeil','Sommeil','h',1)}${tuile('eau','Eau et sel','L',1,sel!=null?`, sel ${F(sel,1)} g`:'')}
-   <button data-a="versg" data-l="${l}"><span class="l">Séances<b>${w.s>=c?'ok':'encore '+(c-w.s)}</b></span><span class="v">${w.s} <small>sur ${c}</small></span><span class="jau"><s style="width:${Math.min(100,w.s/c*100)}%"></s></span></button></div></section>`;
+  <section><h2>Moyennes de la semaine</h2><p style="margin-bottom:14px">${E(phrase(l,1))}</p><div class="tuiles">${tuile('kcal','Calories','kcal',0)}${tuile('prot','Protéines','g',0)}${tuile('gluc','Glucides','g',0)}${tuile('lip','Lipides','g',0)}${tuile('pas','Pas','',0)}${tuile('sommeil','Sommeil','h',1)}${tuile('eau','Eau','L',1)}${tuileS(l,w,c)}</div></section>`;
 }
 const vAccueil=()=>accHtml();
 const tete=()=>{if(vue()==='accueil'&&pret)$('vue').innerHTML=accHtml()};
 
 /* --- vue Jour --- */
-const CH=[['poids','Poids à jeun','kg'],['kcal','Calories','kcal'],['prot','Protéines','g'],['gluc','Glucides','g'],['lip','Lipides','g'],['eau','Eau','L'],['sel','Sel','g'],['pas','Pas',''],['sommeil','Sommeil','h']];
+const CH=[['poids','Poids à jeun','kg'],['kcal','Calories','kcal'],['prot','Protéines','g'],['gluc','Glucides','g'],['lip','Lipides','g'],['eau','Eau','L'],['pas','Pas',''],['sommeil','Sommeil','h']];
 function jauge(k,v){
   const c=(obj().cibles||{})[k];if(!c)return'';const[a,b]=c,t=b?`${F(a,a%1?1:0)} – ${F(b,b%1?1:0)}`:`${F(a,a%1?1:0)} minimum`;
   let s='Cible '+t;if(v!=null)s=v<a?`Encore ${F(a-v,(a-v)%1?1:0)} pour la cible`:b&&v>b?`Au-dessus de ${F(b,b%1?1:0)}`:'Dans la cible';
-  return`<i><b style="width:${Math.min(100,(v||0)/a*100)}%"></b></i>${s}`;
+  return`<i><b style="width:${Math.min(100,(v||0)/a*100)}%;background:${v==null||v<a*.98?'var(--ink)':COUL[niveau(k,v)]}"></b></i>${s}`;
 }
 const estim=j=>j.prot!=null&&j.gluc!=null&&j.lip!=null?Math.round(j.prot*4+j.gluc*4+j.lip*9):null;
 function semHtml(){
   const l=lundi(jour);
   return`<div class="row sp"><h2>Semaine du ${dc(l)}</h2><div class="row"><button data-a="sem" data-n="-7" aria-label="Semaine précédente">←</button><button data-a="auj">Aujourd'hui</button><button data-a="sem" data-n="7" aria-label="Semaine suivante">→</button></div></div>
   <div class="sem">${[0,1,2,3,4,5,6].map(i=>{const k=plus(l,i),j=S.jours[k]||{},s=Object.values(S.seances).some(s=>s.date===k&&valide(s));
-    return`<button data-a="jour" data-d="${k}" aria-pressed="${k===jour}" aria-label="${dt(k)}"><span>${'LMMJVSD'[i]}</span><b>${D(k).getDate()}</b><span>${j.poids!=null?F(j.poids,1):'·'}</span>${s?'<em>séance</em>':''}</button>`}).join('')}</div>
+    return`<button data-a="jour" data-d="${k}" aria-pressed="${k===jour}" aria-label="${dt(k)}"><span>${'LMMJVSD'[i]}</span><b>${D(k).getDate()}</b><span>${j.poids!=null?F(j.poids,1):'·'}</span>${s?'<em>séance</em>':''}${k<auj()&&score(k).juge?`<i class="pt" style="background:${COUL[nivS(score(k))]}"></i>`:''}</button>`}).join('')}</div>
   <p>${E(phrase(l))}</p><p><button class="lk" style="padding-left:0" data-a="versg" data-l="${l}">Voir le graphique de la semaine</button></p>`;
 }
 
@@ -303,7 +347,7 @@ const champ=(j,k)=>{const[,n,u]=CH.find(c=>c[0]===k);return`<div><label for="c-$
 const macTxt=x=>[x.kcal!=null&&F(x.kcal)+' kcal',x.prot!=null&&F(x.prot)+' g prot.'].filter(Boolean).join(', ');
 function vJour(){
   const j=S.jours[jour]||{},R=j.repas||[],h=S.jours[plus(jour,-1)]?.repas,w=new Date().getDay();
-  return`<section id="sem">${semHtml()}</section>
+  return`<section id="score">${scoreHtml(jour)}</section><section id="sem">${semHtml()}</section>
   ${jour===auj()&&w<2?`<section><div class="avis row sp"><span>C'est le moment du bilan de la semaine.</span><button data-a="bilan">Voir mon bilan</button></div></section>`:''}
   <section><h2>${E(dt(jour)[0].toUpperCase()+dt(jour).slice(1))}</h2><div class="champs">${champ(j,'poids')}</div></section>
   <section><h2>Repas</h2>${favoris().length?`<div class="puces">${favoris().map((x,i)=>`<button data-a="mange" data-i="${i}">${E(x.nom)}<br><small>${macTxt(x)}</small></button>`).join('')}</div>`:'<p class="mut">Crée ton premier repas ci-dessous. Ensuite, un seul geste suffira pour le noter.</p>'}
@@ -315,7 +359,7 @@ function vJour(){
     ${[['prot','Protéines (g)'],['gluc','Glucides (g)'],['lip','Lipides (g)']].map(([k,l])=>`<div><label for="n-${k}">${l}</label><input id="n-${k}" inputmode="decimal" autocomplete="off"></div>`).join('')}
     <div class="w"><label for="n-kcal">Calories (vide = calculées avec les macros)</label><input id="n-kcal" inputmode="decimal" autocomplete="off"></div>
     <label class="w row" for="n-fav"><input type="checkbox" id="n-fav" checked> Garder dans mes repas</label></div><button class="go" data-a="nrepas" style="margin-top:12px">Ajouter à la journée</button></details></section>
-  <section><h2>Récupération</h2><div class="champs">${['pas','sommeil','eau','sel'].map(k=>champ(j,k)).join('')}<div class="w"><label for="c-notes">Notes</label><textarea id="c-notes" data-c="notes" rows="3" placeholder="Énergie, repas mal passé, écart…">${E(j.notes)}</textarea></div></div></section>`;
+  <section><h2>Récupération</h2><div class="champs">${['pas','sommeil','eau'].map(k=>champ(j,k)).join('')}<div class="w"><label for="c-notes">Notes</label><textarea id="c-notes" data-c="notes" rows="3" placeholder="Énergie, repas mal passé, écart…">${E(j.notes)}</textarea></div></div></section>`;
 }
 function majRepas(l){
   const j=clone(S.jours[jour]||{});for(const k of MAC)delete j[k];
@@ -511,7 +555,7 @@ function majJour(k,val){
   const j=clone(S.jours[jour]||{});if(val===null||val==='')delete j[k];else j[k]=val;
   sauve('jours',jour,Object.keys(j).length?j:null);
   if($('m-'+k))$('m-'+k).innerHTML=jauge(k,j[k]);
-  const e=estim(j);if($('c-kcal'))$('c-kcal').placeholder=e?'≈ '+e:'';$('sem').innerHTML=semHtml();tete();
+  const e=estim(j);if($('c-kcal'))$('c-kcal').placeholder=e?'≈ '+e:'';$('sem').innerHTML=semHtml();$('score').innerHTML=scoreHtml(jour);tete();
 }
 $('vue').addEventListener('input',e=>{
   const t=e.target,d=t.dataset;
