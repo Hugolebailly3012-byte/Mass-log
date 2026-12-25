@@ -6,7 +6,7 @@
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icone-180.png"><meta name="apple-mobile-web-app-title" content="Muscu"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#0c0d10;--ink:#f4f5f7;--mut:#a9adb5;--line:#2f323a;--soft:#17191e;--red:#ff5a45;--acc:#ff7a68;--blue:#f4f5f7;--n1:#4fd987;--n2:#f7d447;--n3:#ff9d42;--n4:#ff4d4d}
+:root{color-scheme:dark;--bg:#0c0d10;--ink:#f4f5f7;--mut:#a9adb5;--line:#2f323a;--soft:#1f2229;--carte:#14161b;--bord:#262931;--red:#ff5a45;--acc:#ff7a68;--blue:#f4f5f7;--n1:#4fd987;--n2:#f7d447;--n3:#ff9d42;--n4:#ff4d4d}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Display",system-ui,sans-serif;overflow-x:clip;padding-bottom:150px}html{scroll-padding-bottom:130px}
 h1,h2,h3,.n{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0}
@@ -43,7 +43,7 @@ body[data-s] :is(header,nav),body[data-s] #sortie{display:none}
 .tuiles button{background:var(--soft);border:0;border-radius:16px;padding:11px 14px 14px;text-align:left;font-weight:500;display:grid;gap:7px}
 .tuiles .l{display:flex;justify-content:space-between;gap:6px;font-size:14px;color:var(--mut)}.tuiles .l b{color:var(--ink)}.tuiles .l b.ko{color:var(--acc)}
 .tuiles .o{font-size:13px;color:var(--mut)}
-.score{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px;align-items:center;background:var(--soft);border-radius:16px;padding:14px 16px}.score svg{display:block;width:84px;height:84px}.score svg text{font:700 24px "Red Hat Display",sans-serif;fill:var(--ink)}.score b{font-size:17px;display:block}.score p{font-size:15px;color:var(--mut)}
+.score{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px;align-items:center;background:var(--carte);border:1px solid var(--bord);border-radius:20px;padding:14px 16px}.score svg{display:block;width:84px;height:84px}.score svg text{font:700 24px "Red Hat Display",sans-serif;fill:var(--ink)}.score b{font-size:17px;display:block}.score p{font-size:15px;color:var(--mut)}
 .pt{width:22px;height:4px;border-radius:2px;margin-top:3px}
 .tuiles .v{font-size:25px;line-height:1.05;font-weight:700;white-space:nowrap}.tuiles .v small{font-size:14px;font-weight:500;color:var(--mut)}
 </style>
@@ -67,7 +67,13 @@ body[data-s] #repos{bottom:calc(77px + env(safe-area-inset-bottom))}#repos[data-
 <div id="toast" hidden role="status"><span></span><button data-a="undo">Annuler</button></div>
 
 <style>
-main{padding-block:18px 40px}main section{margin-bottom:28px}main h2{margin-bottom:12px}
+main{padding-block:18px 40px}main section,.cadre{background:var(--carte);border:1px solid var(--bord);border-radius:20px;padding:16px;margin-bottom:12px}#score{padding:0;border:0;background:none}
+main section>h2,main section>.row>h2{font-size:20px}
+.fl{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;text-align:center;gap:8px;margin-bottom:12px}.fl h2{font-size:19px;margin:0}.fl button{padding:0;background:var(--soft);border-color:transparent}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px;text-align:center}.trio div,.duel div{background:var(--soft);border-radius:14px;padding:10px 8px}.trio small,.trio b,.duel small,.duel b{display:block}.trio small,.duel small{font-size:13px;color:var(--mut)}.trio b{font-size:20px;line-height:1.25}
+.duel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}.duel div{background:var(--carte);border:1px solid var(--bord);border-radius:20px;padding:12px 14px}.duel div+div{border-color:var(--red)}.duel b{font-size:23px;line-height:1.3}
+.seance .cadre h2{font-size:23px}.seance>.row>button{min-height:44px}.cadre h3,.cour h3{margin-bottom:10px}.cadre details{margin-top:12px}.cadre summary{padding-bottom:0}details.cadre>summary{padding:0;align-items:center}.cadre .ser:last-of-type{border-bottom:0}
+.cadre .lig:first-of-type,section .lig:first-of-type{border-top:0}main h2{margin-bottom:12px}
 .sem{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0}
 .sem button{padding:8px 0;display:grid;justify-items:center;gap:2px;font-weight:500;background:var(--soft);border-color:transparent;font-size:14px;align-content:start;min-height:94px}
 .sem button b{font:700 21px/1 "Red Hat Display",sans-serif}
@@ -82,7 +88,7 @@ main{padding-block:18px 40px}main section{margin-bottom:28px}main h2{margin-bott
 .m i b{position:absolute;inset:0 auto 0 0;background:var(--blue)}
 .choix{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .choix button{text-align:left;padding:14px;display:grid;gap:4px}.choix b{font:700 26px/1 "Red Hat Display",sans-serif}
-.choix span{font-weight:400;font-size:14px}
+.choix button{grid-template-columns:minmax(0,1fr) auto;background:var(--soft);border-color:transparent;border-radius:16px}.choix em{font-style:normal;font-size:14px;color:var(--mut);align-self:center}.choix .pro{border-color:var(--red)}.choix .pro em{color:var(--acc);font-weight:700}.choix span{grid-column:1/-1;color:var(--mut);font-weight:400;font-size:14px}
 .exo{border-top:2px solid var(--ink);padding:14px 0 20px}
 .exo .aide{font-size:15px;margin:4px 0 8px}.exo .aide b{color:var(--blue)}
 .set{display:grid;grid-template-columns:22px 1fr 1fr 56px;gap:8px;align-items:center;margin-top:8px;max-width:560px}
@@ -101,12 +107,12 @@ ul{padding-left:20px;margin:0}li{margin:5px 0;max-width:68ch}
 .total{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}.total b{display:block;font:700 28px/1 "Red Hat Display",sans-serif}.total .m{min-height:0}
 .lig button{flex:none}.lig>div{flex:1}
 input[type=checkbox]{width:24px;min-height:24px;accent-color:var(--blue)}
-.pts{display:flex;gap:4px;margin:10px 0 18px}.pts button{flex:1;min-height:44px;padding:0;border:0;background:none;position:relative}.pts button::after{content:"";position:absolute;inset:18px 0;border-radius:4px;background:var(--line)}.pts .ok::after{background:var(--blue)}.pts [aria-current]::after{inset:14px 0;outline:2px solid var(--ink);outline-offset:2px}
-.seance h2{font-size:clamp(28px,8vw,40px);margin:0 0 4px}
-.cour{background:var(--soft);border-radius:10px;padding:14px;margin:14px 0}
-.pas{display:grid;grid-template-columns:60px minmax(0,1fr) 60px;gap:8px;align-items:center;margin-bottom:10px}.pas button{min-height:64px;font-size:28px;padding:0}.pas input{font:700 44px/1 "Red Hat Display",sans-serif;text-align:center;height:64px;padding:0}.pas label{grid-column:1/-1;font-weight:600;margin-bottom:-6px}
+.pts{display:flex;gap:4px;margin:0 0 6px}.pts button{flex:1;min-height:44px;padding:0;border:0;background:none;position:relative}.pts button::after{content:"";position:absolute;inset:18px 0;border-radius:4px;background:var(--line)}.pts .ok::after{background:var(--blue)}.pts [aria-current]::after{inset:14px 0;outline:2px solid var(--ink);outline-offset:2px}
+.seance h2{margin:0 0 4px}
+.cour{background:var(--carte);border:1px solid var(--bord);border-radius:20px;padding:16px;margin:0 0 12px}
+.pas{display:grid;grid-template-columns:60px minmax(0,1fr) 60px;gap:8px;align-items:center;margin-bottom:10px}.pas button{min-height:56px;font-size:28px;padding:0}.pas input{font:700 44px/1 "Red Hat Display",sans-serif;text-align:center;height:56px;padding:0}.pas label{grid-column:1/-1;font-weight:600;margin-bottom:-6px}
 .cour .go,.pied .go{min-height:60px;font-size:19px;width:100%}
-.ser{width:100%;display:flex;justify-content:space-between;border:0;border-bottom:1px solid var(--line);border-radius:0;font:700 24px/1 "Red Hat Display",sans-serif;align-items:center}.ser[aria-pressed=true]{color:var(--blue)}
+.ser{background:none;width:100%;display:flex;justify-content:space-between;border:0;border-bottom:1px solid var(--line);border-radius:0;font:700 24px/1 "Red Hat Display",sans-serif;align-items:center}.ser[aria-pressed=true]{color:var(--blue)}
 .pied{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:8px max(16px,3vw) calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 2fr;gap:10px}
 .clous{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:22px 32px;margin-top:18px}.clous svg{display:block;width:100%;height:132px}.clous svg text{font:600 13px "Red Hat Display",sans-serif;fill:var(--ink)}.clous svg .j{fill:var(--mut);font-weight:500}
 .clous .row{gap:4px 10px}.clous h3{margin-right:auto}.clous .ok{color:var(--blue)}.clous .ko{color:var(--acc)}
@@ -185,12 +191,11 @@ function derniere(nom,sid,avant){
   return null;
 }
 function conseil(x,sid,id){
-  const p=derniere(x.nom,sid,id);if(!p)return{txt:'Première fois : cherche une charge qui laisse 1 à 2 reps en réserve.',kg:null,p:null};
+  const p=derniere(x.nom,sid,id);if(!p)return{le:'Dernière fois',der:'–',det:'première fois',but:'À trouver',why:'garde 1 à 2 reps en réserve',kg:null,p:null};
   const kg=Math.max(...p.sets.map(t=>t.kg||0)),[,max]=bornes(x.reps),halt=/halt|goblet|marteau|latéral/i.test(x.nom),pasKg=halt?2:2.5;
-  const plein=max&&p.sets.length>=2&&p.sets.every(t=>t.reps>=max),lim=obj().maxHaltere;
-  const vu=`${dc(p.date)} : ${kg?V(kg)+' kg × ':''}${p.sets.map(t=>t.reps).join(', ')}.`;
-  if(plein&&kg){if(halt&&lim&&kg+pasKg>lim)return{txt:vu+` <b>Charge max atteinte : ajoute des reps ou ralentis.</b>`,kg,p};return{txt:vu+` <b>Haut de fourchette : passe à ${V(kg+pasKg)} kg.</b>`,kg:kg+pasKg,p}}
-  return{txt:vu+(kg?` <b>Même charge, vise une rep de plus.</b>`:` <b>Vise une rep de plus.</b>`),kg:kg||null,p};
+  const plein=max&&p.sets.length>=2&&p.sets.every(t=>t.reps>=max),lim=obj().maxHaltere,b={le:'Le '+dc(p.date),der:kg?V(kg)+' kg':'Poids du corps',det:p.sets.map(t=>t.reps).join(', ')+' reps',p};
+  if(plein&&kg)return halt&&lim&&kg+pasKg>lim?{...b,but:V(kg)+' kg',why:'charge max : plus de reps ou plus lent',kg}:{...b,but:V(kg+pasKg)+' kg',why:'haut de fourchette atteint',kg:kg+pasKg};
+  return{...b,but:kg?V(kg)+' kg':'+1 rep',why:kg?'même charge, une rep de plus':'une rep de plus',kg:kg||null};
 }
 /* --- semaine dans les clous --- */
 const SUI=[['kcal','Calories','kcal',0,'de calories'],['prot','Protéines','g',0,'de protéines'],['pas','Pas','pas',0,''],['eau','Eau','L',1,"d'eau"],['sommeil','Sommeil','h',1,'de sommeil']];
@@ -261,7 +266,7 @@ function phrase(l,court){
 }
 function clousHtml(){
   const l=semG||lundi(auj()),o=obj(),w=semaine(l),c=o.seancesSem||4,cette=l===lundi(auj());
-  return`<div class="row sp"><h2>${cette?'Ma semaine':`Semaine du ${dc(l)}`}</h2><div class="row"><button data-a="semg" data-n="-7" aria-label="Semaine précédente">←</button>${cette?'':'<button data-a="semg" data-n="7" aria-label="Semaine suivante">→</button>'}</div></div>
+  return`<div class="fl"><button data-a="semg" data-n="-7" aria-label="Semaine précédente">←</button><h2>${cette?'Ma semaine':`Semaine du ${dc(l)}`}</h2>${cette?'<span></span>':'<button data-a="semg" data-n="7" aria-label="Semaine suivante">→</button>'}</div>
   <p class="avis">${E(phrase(l))}</p><p class="mut" style="margin-top:10px"><small>Zone grise : ta cible. Trait pointillé : ta moyenne. Rond vide : journée en cours, pas encore comptée. Vert : dans la cible. Jaune : tout près. Orange : à côté. Rouge : loin.</small></p>
   <div class="clous">${[...SUI,['poids','Poids','kg',1]].map(([k,n,u,d])=>{const x=suivi(k,l),un=u==='pas'?'':' '+u,ci=lab(k);
     return`<div><div class="row"><h3>${n}</h3><b style="color:${COUL[niveau(k,x.m)]}">${x.m==null?'–':F(x.m,d)+un}</b>${ci?`<small class="mut">cible ${ci}</small>`:'<small class="mut">moyenne</small>'}</div><svg data-g="${k}" role="img" aria-label="${n} : moyenne ${F(x.m,d)}${un}${ci?', cible '+ci:''}"></svg></div>`}).join('')}
@@ -346,7 +351,7 @@ function jauge(k,v){
 const estim=j=>j.prot!=null&&j.gluc!=null&&j.lip!=null?Math.round(j.prot*4+j.gluc*4+j.lip*9):null;
 function semHtml(){
   const l=lundi(jour);
-  return`<div class="row sp"><h2>Semaine du ${dc(l)}</h2><div class="row"><button data-a="sem" data-n="-7" aria-label="Semaine précédente">←</button><button data-a="auj">Aujourd'hui</button><button data-a="sem" data-n="7" aria-label="Semaine suivante">→</button></div></div>
+  return`<div class="fl"><button data-a="sem" data-n="-7" aria-label="Semaine précédente">←</button><h2>Semaine du ${dc(l)}</h2><button data-a="sem" data-n="7" aria-label="Semaine suivante">→</button></div>${jour===auj()?'':'<button data-a="auj" style="width:100%">Revenir à aujourd’hui</button>'}
   <div class="sem">${[0,1,2,3,4,5,6].map(i=>{const k=plus(l,i),j=S.jours[k]||{},s=Object.values(S.seances).some(s=>s.date===k&&valide(s));
     return`<button data-a="jour" data-d="${k}" aria-pressed="${k===jour}" aria-label="${dt(k)}"><span>${'LMMJVSD'[i]}</span><b>${D(k).getDate()}</b><span>${j.poids!=null?F(j.poids,1):'·'}</span>${s?'<em>séance</em>':''}${k<auj()&&score(k).juge?`<i class="pt" style="background:${COUL[nivS(score(k))]}"></i>`:''}</button>`}).join('')}</div>
   <p>${E(phrase(l))}</p><p><button class="lk" style="padding-left:0" data-a="versg" data-l="${l}">Voir le graphique de la semaine</button></p>`;
@@ -396,33 +401,39 @@ function volume(l){
 
 /* --- vue Séance --- */
 let exoI=0,setK=null;
-const actif=()=>ouverte&&S.seances[ouverte];
+/* brouillon : séance ouverte mais vide, gardée en mémoire et jamais enregistrée */
+let brouillon=null;
+const remplie=s=>s.exos.some(x=>x.sets.some(t=>t.ok));
+const actif=()=>ouverte&&(brouillon?.id===ouverte?brouillon.s:S.seances[ouverte]);
+function sauveS(id,s,vite){if(brouillon?.id===id){if(!remplie(s)){brouillon.s=s;return}brouillon=null}sauve('seances',id,s,vite)}
 function suivante(){const P=prog().seances,l=seancesTri()[0];if(!l)return P[0]?.id;const i=P.findIndex(p=>p.id===l[1].sid);return P[(i+1)%P.length]?.id}
 function vSeance(){
   const s=actif();
   if(!s){
     const P=prog().seances,n=suivante(),enc=seancesTri().find(([,s])=>!s.fin&&s.date===auj());
     return`<section><h2>Quelle séance aujourd'hui ?</h2>${enc?`<p style="margin-bottom:14px"><button class="go" data-a="ouvrir" data-id="${E(enc[0])}">Reprendre ${E(enc[1].nom)} en cours</button></p>`:''}
-    <div class="choix">${P.map(p=>`<button data-a="demarrer" data-id="${E(p.id)}" class="${p.id===n?'go':''}"><b>${E(p.nom)}</b><span>${p.id===n?'La suivante dans ton cycle. ':''}${p.exos.length} exercices : ${E(p.exos.slice(0,2).map(x=>x.nom).join(', '))}…</span></button>`).join('')||'<p>Ajoute une séance dans Programme.</p>'}</div>
-    <p class="mut" style="margin-top:14px">Pas la forme ? Les 2 premiers exercices suffisent pour valider la séance.</p></section>${histo()}`;
+    <div class="choix">${P.map(p=>`<button data-a="demarrer" data-id="${E(p.id)}" class="${p.id===n?'pro':''}"><b>${E(p.nom)}</b><em>${p.id===n?'Prochaine':p.exos.length+' exercices'}</em><span>${E([...new Set(p.exos.flatMap(x=>muscles(x).slice(0,1)))].slice(0,4).join(', '))}</span></button>`).join('')||'<p>Ajoute une séance dans Réglages.</p>'}</div>
+    <p class="mut" style="margin-top:14px"><small>Rien n'est enregistré tant que tu n'as pas coché une série. Les 2 premiers exercices suffisent pour valider.</small></p></section>${histo()}`;
   }
   const n=s.exos.length;exoI=Math.max(0,Math.min(exoI,n));
   const haut=`<div class="seance"><div class="row sp"><button data-a="fermer">Quitter</button><b>${E(s.nom)}${s.date===auj()?'':', '+dc(s.date)}</b><span class="mut">${exoI<n?`${exoI+1} / ${n}`:'Fin'}</span></div>
    <div class="pts">${s.exos.map((x,i)=>`<button data-a="exo" data-i="${i}" class="${x.sets.length&&x.sets.every(t=>t.ok)?'ok':''}" ${i===exoI?'aria-current="step"':''} aria-label="${E(x.nom)}"></button>`).join('')}</div>`;
-  if(exoI===n)return haut+`<h2>${valide(s)?'Séance validée':'Terminer ?'}</h2><p class="mut">${s.exos.reduce((a,x)=>a+x.sets.filter(t=>t.ok).length,0)} séries faites. Les 2 premiers exercices suffisent pour valider.</p>
-   ${s.exos.map((x,i)=>`<div class="lig"><div>${E(x.nom)}</div><b>${x.sets.filter(t=>t.ok).length} / ${x.sets.length}</b><button data-a="exo" data-i="${i}">Voir</button></div>`).join('')}
-   <div class="exo"><label for="x-new"><b>Ajouter un exercice</b></label><div class="row" style="flex-wrap:nowrap"><input id="x-new" list="xl" placeholder="Nom" autocomplete="off"><button data-a="xadd">Ajouter</button></div><datalist id="xl">${[...new Set([...prog().seances.flatMap(p=>p.exos.map(x=>x.nom)),...Object.values(ALT).flat()])].map(n=>`<option value="${E(n)}">`).join('')}</datalist></div>
-   <div class="exo"><label for="s-note"><b>Note de séance</b></label><textarea id="s-note" rows="2">${E(s.note)}</textarea></div><button class="lk" data-a="suppr" data-id="${E(ouverte)}">Supprimer cette séance</button></div>
+  if(exoI===n)return haut+`<div class="cadre"><h2>${valide(s)?'Séance validée':'Terminer ?'}</h2><p class="mut">${s.exos.reduce((a,x)=>a+x.sets.filter(t=>t.ok).length,0)} séries faites. Les 2 premiers exercices suffisent pour valider.</p>
+   ${s.exos.map((x,i)=>`<div class="lig"><div>${E(x.nom)}</div><b>${x.sets.filter(t=>t.ok).length} / ${x.sets.length}</b><button data-a="exo" data-i="${i}">Voir</button></div>`).join('')}</div>
+   <div class="cadre"><label for="x-new"><b>Ajouter un exercice</b></label><div class="row" style="flex-wrap:nowrap"><input id="x-new" list="xl" placeholder="Nom" autocomplete="off"><button data-a="xadd">Ajouter</button></div><datalist id="xl">${[...new Set([...prog().seances.flatMap(p=>p.exos.map(x=>x.nom)),...Object.values(ALT).flat()])].map(n=>`<option value="${E(n)}">`).join('')}</datalist></div>
+   <div class="cadre"><label for="s-note"><b>Note de séance</b></label><textarea id="s-note" rows="2">${E(s.note)}</textarea></div><button class="lk" data-a="suppr" data-id="${E(ouverte)}">Supprimer cette séance</button></div>
    <div class="pied"><button data-a="exo" data-i="${n-1}">Retour</button><button class="go" data-a="finir">${s.fin?'Fermer':'Terminer la séance'}</button></div>`;
   const i=exoI,x=s.exos[i],c=conseil(x,s.sid,ouverte),libre=x.sets.findIndex(t=>!t.ok);if(setK>=x.sets.length)setK=null;
   const k=setK??libre,t=x.sets[k],m=muscles(x)[0],pris=s.exos.map(x=>x.nom),alt=[...new Set([...prog().seances.flatMap(p=>p.exos).filter(y=>muscles(y)[0]===m).map(y=>y.nom),...(ALT[m]||[])])].filter(y=>!pris.includes(y));
-  return haut+`<h2>${E(x.nom)}</h2><p><b>${E(x.series)} × ${E(x.reps)}</b>${x.repos?`, repos ${Math.floor(x.repos/60)}:${String(x.repos%60).padStart(2,'0')}`:''}</p><p class="aide">${c.txt}</p>${x.note?`<p class="mut"><small>${E(x.note)}</small></p>`:''}
-  ${t?`<div class="cour"><div class="pas"><label for="k-${i}-${k}">Série ${k+1} : kilos</label><button data-a="pas" data-s="kg" data-n="-1" aria-label="Moins de kilos">−</button><input id="k-${i}-${k}" data-s="kg" data-i="${i}" data-k="${k}" inputmode="decimal" autocomplete="off" value="${E(V(t.kg))}"><button data-a="pas" data-s="kg" data-n="1" aria-label="Plus de kilos">+</button></div>
+  return haut+`<div class="cadre"><h2>${E(x.nom)}</h2><div class="trio"><div><small>Séries</small><b>${E(x.series)}</b></div><div><small>Reps</small><b>${E(String(x.reps).replace(/\s*\/.*/,''))}</b>${/\//.test(x.reps)?`<small>${E(String(x.reps).replace(/^[^/]*\/\s*/,'par '))}</small>`:''}</div><div><small>Repos</small><b>${x.repos?`${Math.floor(x.repos/60)}:${String(x.repos%60).padStart(2,'0')}`:'–'}</b></div></div></div>
+  <div class="duel"><div><small>${c.le}</small><b>${c.der}</b><small>${c.det}</small></div><div><small>Aujourd'hui</small><b>${c.but}</b><small>${c.why}</small></div></div>
+  ${t?`<div class="cour"><h3>Série ${k+1} sur ${x.sets.length}</h3><div class="pas"><label for="k-${i}-${k}">Kilos</label><button data-a="pas" data-s="kg" data-n="-1" aria-label="Moins de kilos">−</button><input id="k-${i}-${k}" data-s="kg" data-i="${i}" data-k="${k}" inputmode="decimal" autocomplete="off" value="${E(V(t.kg))}"><button data-a="pas" data-s="kg" data-n="1" aria-label="Plus de kilos">+</button></div>
    <div class="pas"><label for="r-${i}-${k}">Reps</label><button data-a="pas" data-s="reps" data-n="-1" aria-label="Moins de reps">−</button><input id="r-${i}-${k}" data-s="reps" data-i="${i}" data-k="${k}" inputmode="numeric" autocomplete="off" value="${E(V(t.reps))}" placeholder="${E(c.p?.sets[Math.min(k,c.p.sets.length-1)]?.reps??'')}"><button data-a="pas" data-s="reps" data-n="1" aria-label="Plus de reps">+</button></div>
-   ${t.ok?`<div class="row"><button data-a="choisir" data-k="">Garder</button><button class="lk" data-a="ok" data-i="${i}" data-k="${k}">Marquer comme pas faite</button></div>`:`<button class="go" data-a="ok" data-i="${i}" data-k="${k}">Série ${k+1} faite</button>`}</div>`:'<p class="cour"><b>Exercice terminé.</b></p>'}
-  ${x.sets.map((t,q)=>`<button class="ser" data-a="choisir" data-k="${q}" aria-pressed="${q===k}"><span>${q+1}</span><span>${t.ok?`${t.kg?V(t.kg)+' kg × ':''}${t.reps}`:t.kg?V(t.kg)+' kg':'–'}</span><span>${t.ok?'✓':'○'}</span></button>`).join('')}
-  <div class="row"><button class="lk" data-a="serie" data-i="${i}">Ajouter une série</button>${x.sets.length>1&&!x.sets[x.sets.length-1].ok?`<button class="lk" data-a="moins" data-i="${i}">Retirer la dernière</button>`:''}</div>
-  <details data-d="rempl"><summary><b>Remplacer cet exercice</b></summary><div class="puces">${alt.map(y=>`<button data-a="rempl" data-nom="${E(y)}">${E(y)}</button>`).join('')}</div><div class="row" style="flex-wrap:nowrap;margin-top:10px"><input id="x-rem" placeholder="Autre exercice" aria-label="Autre exercice" autocomplete="off"><button data-a="rempl">Remplacer</button></div></details></div>
+   ${t.ok?`<div class="row"><button data-a="choisir" data-k="">Garder</button><button class="lk" data-a="ok" data-i="${i}" data-k="${k}">Marquer comme pas faite</button></div>`:`<button class="go" data-a="ok" data-i="${i}" data-k="${k}">Série ${k+1} faite</button>`}</div>`:'<div class="cour"><h3>Exercice terminé</h3><p class="mut">Passe au suivant, ou touche une série pour la corriger.</p></div>'}
+  <div class="cadre"><h3>Mes séries</h3>${x.sets.map((t,q)=>`<button class="ser" data-a="choisir" data-k="${q}" aria-pressed="${q===k}"><span>${q+1}</span><span>${t.ok?`${t.kg?V(t.kg)+' kg × ':''}${t.reps}`:t.kg?V(t.kg)+' kg':'–'}</span><span>${t.ok?'✓':'○'}</span></button>`).join('')}
+  <div class="row"><button class="lk" data-a="serie" data-i="${i}">Ajouter une série</button>${x.sets.length>1&&!x.sets[x.sets.length-1].ok?`<button class="lk" data-a="moins" data-i="${i}">Retirer la dernière</button>`:''}</div></div>
+  ${x.note?`<div class="cadre"><h3>Conseil d'exécution</h3><p class="mut">${E(x.note)}</p></div>`:''}
+  <details class="cadre" data-d="rempl"><summary><b>Remplacer cet exercice</b></summary><div class="puces">${alt.map(y=>`<button data-a="rempl" data-nom="${E(y)}">${E(y)}</button>`).join('')}</div><div class="row" style="flex-wrap:nowrap;margin-top:10px"><input id="x-rem" placeholder="Autre exercice" aria-label="Autre exercice" autocomplete="off"><button data-a="rempl">Remplacer</button></div></details></div>
   <div class="pied">${i?`<button data-a="exo" data-i="${i-1}">Précédent</button>`:'<button data-a="exo" data-i="'+n+'">Fin</button>'}<button class="${libre<0?'go':''}" data-a="exo" data-i="${i+1}">${i<n-1?'Suivant':'Terminer'}</button></div>`;
 }
 function histo(){
@@ -447,7 +458,7 @@ function calHtml(){
   const[a,m]=mois.split('-').map(Number),d1=iso(new Date(a,m-1,1)),nb=new Date(a,m,0).getDate(),vide=(D(d1).getDay()+6)%7,par={};
   for(const s of Object.values(S.seances))if(valide(s))par[s.date]=s;
   const t=D(d1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'}),tot=Object.keys(par).filter(k=>k.startsWith(mois)).length;
-  return`<div class="row sp"><h2>${t[0].toUpperCase()+t.slice(1)}</h2><div class="row"><button data-a="mois" data-n="-1" aria-label="Mois précédent">←</button><button data-a="mois" data-n="1" aria-label="Mois suivant">→</button></div></div><p class="mut" style="margin-bottom:10px">${tot} séance${tot>1?'s':''} ce mois-ci.</p><div class="cal">${[...'LMMJVSD'].map(x=>`<small class="mut">${x}</small>`).join('')}${'<span></span>'.repeat(vide)}${Array.from({length:nb},(_,i)=>{const k=plus(d1,i),s=par[k];return`<button data-a="caljour" data-d="${k}" class="${s?(/^bas/i.test(s.nom)?'b':'h'):''} ${k===auj()?'t':''}" aria-label="${dt(k)}${s?', '+E(s.nom):''}">${i+1}${s?`<b>${E(s.nom.split(/\s+/).map(x=>x[0]).join('').slice(0,3))}</b>`:''}</button>`}).join('')}</div>`;
+  return`<div class="fl"><button data-a="mois" data-n="-1" aria-label="Mois précédent">←</button><h2>${t[0].toUpperCase()+t.slice(1)}</h2><button data-a="mois" data-n="1" aria-label="Mois suivant">→</button></div><p class="mut" style="margin-bottom:10px">${tot} séance${tot>1?'s':''} ce mois-ci.</p><div class="cal">${[...'LMMJVSD'].map(x=>`<small class="mut">${x}</small>`).join('')}${'<span></span>'.repeat(vide)}${Array.from({length:nb},(_,i)=>{const k=plus(d1,i),s=par[k];return`<button data-a="caljour" data-d="${k}" class="${s?(/^bas/i.test(s.nom)?'b':'h'):''} ${k===auj()?'t':''}" aria-label="${dt(k)}${s?', '+E(s.nom):''}">${i+1}${s?`<b>${E(s.nom.split(/\s+/).map(x=>x[0]).join('').slice(0,3))}</b>`:''}</button>`}).join('')}</div>`;
 }
 function bilan(){
   let l=lundi(auj());if(D(auj()).getDay()!==0&&semaine(plus(l,-7)).n)l=plus(l,-7);
@@ -570,9 +581,9 @@ function majJour(k,val){
 $('vue').addEventListener('input',e=>{
   const t=e.target,d=t.dataset;
   if(d.c)majJour(d.c,d.c==='notes'?t.value:N(t.value));
-  else if(d.s){const s=clone(actif());s.exos[d.i].sets[d.k][d.s]=N(t.value);sauve('seances',ouverte,s)}
+  else if(d.s){const s=clone(actif());s.exos[d.i].sets[d.k][d.s]=N(t.value);sauveS(ouverte,s)}
   else if(d.q){const a=auj(),j=clone(S.jours[a]||{}),n=N(t.value);j.mens??={};if(n)j.mens[d.q]=n;else delete j.mens[d.q];if(!Object.keys(j.mens).length)delete j.mens;sauve('jours',a,Object.keys(j).length?j:null);$('evo').innerHTML=evo()}
-  else if(t.id==='s-note'){const s=clone(actif());s.note=t.value;sauve('seances',ouverte,s)}
+  else if(t.id==='s-note'){const s=clone(actif());s.note=t.value;sauveS(ouverte,s)}
 });
 $('vue').addEventListener('change',e=>{
   const t=e.target,d=t.dataset;
@@ -607,12 +618,12 @@ async function csv(nom,l){
 /* --- actions --- */
 const A={
   jour(d){jour=d.d;rendu()},sem(d){jour=plus(jour,+d.n);rendu()},auj(){jour=auj();rendu()},
-  ouvrir(d){ouverte=d.id;const x=S.seances[d.id].exos;exoI=Math.max(0,x.findIndex(e=>e.sets.some(t=>!t.ok)));setK=null;rendu();scrollTo(0,0)},fermer(){ouverte=null;rendu()},
+  ouvrir(d){ouverte=d.id;const x=actif().exos;exoI=Math.max(0,x.findIndex(e=>e.sets.some(t=>!t.ok)));setK=null;rendu();scrollTo(0,0)},fermer(){const id=ouverte,s=actif(),vide=s&&!remplie(s);if(vide){if(brouillon?.id===id)brouillon=null;else sauve('seances',id,null,1);A.stop()}ouverte=null;rendu();if(vide)toast('Rien de coché : séance non enregistrée.')},
   demarrer(d){
     const P=prog(),p=P.seances.find(p=>p.id===d.id),date=auj(),id=date+'-'+p.id,r=P.reprise;
     if(!S.seances[id]){
       const red=r&&date<=r.jusqu&&r.seances.includes(p.id);
-      A.stop();sauve('seances',id,{date,sid:p.id,nom:p.nom,note:'',fin:false,exos:p.exos.map(x=>{const n=red?Math.min(r.series,x.series):x.series,kg=conseil(x,p.id,id).kg;return{...x,series:n,sets:Array.from({length:n},()=>({kg,reps:null,ok:false}))}})},1);
+      A.stop();brouillon={id,s:{date,sid:p.id,nom:p.nom,note:'',fin:false,exos:p.exos.map(x=>{const n=red?Math.min(r.series,x.series):x.series,kg=conseil(x,p.id,id).kg;return{...x,series:n,sets:Array.from({length:n},()=>({kg,reps:null,ok:false}))}})}};
     }
     A.ouvrir({id});
   },
@@ -626,21 +637,21 @@ const A={
       if(avant&&rm(t)>ici+.01)toast(`Record sur ${x.nom} : ${V(t.kg)} kg × ${t.reps}`);
       if(s.date===auj()&&x.repos)repos(x.repos,x.nom);
     }else t.ok=false;
-    setK=null;sauve('seances',ouverte,s,1);document.activeElement?.blur();rendu();
+    setK=null;sauveS(ouverte,s,1);document.activeElement?.blur();rendu();
   },
   exo(d){exoI=+d.i;setK=null;rendu();scrollTo(0,0)},
   choisir(d){setK=d.k===''?null:+d.k;rendu()},
   pas(d){
     const s=clone(actif()),x=s.exos[exoI],k=setK??x.sets.findIndex(t=>!t.ok),t=x.sets[k],q=$(`${d.s==='kg'?'k':'r'}-${exoI}-${k}`);
     const p=d.s==='reps'?1:/halt|goblet|marteau|latéral/i.test(x.nom)?2:2.5,base=t[d.s]??N(q.placeholder);
-    t[d.s]=base==null&&d.s==='reps'?bornes(x.reps)[0]||8:Math.max(d.s==='reps'?1:0,(base||0)+d.n*p);q.value=V(t[d.s]);sauve('seances',ouverte,s);
+    t[d.s]=base==null&&d.s==='reps'?bornes(x.reps)[0]||8:Math.max(d.s==='reps'?1:0,(base||0)+d.n*p);q.value=V(t[d.s]);sauveS(ouverte,s);
   },
   rempl(d){
-    const nom=(d.nom||$('x-rem').value).trim();if(!nom)return;const v=S.seances[ouverte],s=clone(v),x=s.exos[exoI],m=prog().seances.flatMap(p=>p.exos).find(y=>y.nom===nom);
+    const nom=(d.nom||$('x-rem').value).trim();if(!nom)return;const v=actif(),s=clone(v),x=s.exos[exoI],m=prog().seances.flatMap(p=>p.exos).find(y=>y.nom===nom);
     const faits=x.sets.filter(t=>t.ok),reste=faits.length?Math.max(1,x.sets.length-faits.length):x.sets.length,kg=conseil({nom,reps:x.reps},s.sid,ouverte).kg;
     const n={nom,series:reste,reps:m?.reps||x.reps,repos:m?.repos||x.repos||90,note:m?.note||'',sets:Array.from({length:reste},()=>({kg,reps:null,ok:false}))};if(x.muscle&&!m)n.muscle=x.muscle;
     if(faits.length){x.sets=faits;s.exos.splice(++exoI,0,n)}else s.exos[exoI]=n;
-    const id=ouverte;setK=null;sauve('seances',id,s,1);fermeDet();rendu();scrollTo(0,0);toast('Exercice remplacé pour cette séance.',()=>sauve('seances',id,v,1));
+    const id=ouverte;setK=null;sauveS(id,s,1);fermeDet();rendu();scrollTo(0,0);toast('Exercice remplacé pour cette séance.',()=>sauveS(id,v,1));
   },
   mange(d){const l=repasJour();l.push({...favoris()[d.i],q:1});const v=S.jours[jour],k=jour;majRepas(l);toast(`${favoris()[d.i].nom} ajouté.`,()=>sauve('jours',k,v||null,1))},
   hier(){majRepas([...repasJour(),...clone(S.jours[plus(jour,-1)].repas)])},
@@ -665,11 +676,11 @@ const A={
   caljour(d){jour=d.d;location.hash='jour'},
   phvue(d){phVue=d.v;phA=phB=null;phMaj()},
   async phsup(d,b){if(!b.dataset.sur){b.dataset.sur=1;b.textContent='Supprimer pour de bon ?';return}try{await photos.ote(d.nom);delete img[d.nom];await phCharge()}catch(e){phErr=phMsg(e);phMaj()}},
-  serie(d){const s=clone(actif()),q=s.exos[d.i].sets;q.push({kg:q[q.length-1]?.kg??null,reps:null,ok:false});sauve('seances',ouverte,s);rendu()},
-  moins(d){const s=clone(actif());s.exos[d.i].sets.pop();sauve('seances',ouverte,s);rendu()},
-  xadd(){const n=$('x-new').value.trim();if(!n)return;const s=clone(actif()),m=prog().seances.flatMap(p=>p.exos).find(x=>x.nom===n)||{nom:n,series:3,reps:'8-12',repos:90,note:''};exoI=s.exos.length;setK=null;s.exos.push({...m,sets:Array.from({length:m.series},()=>({kg:conseil(m,s.sid,ouverte).kg,reps:null,ok:false}))});sauve('seances',ouverte,s);rendu()},
-  finir(){const s=clone(actif());if(!s.exos.some(x=>x.sets.some(t=>t.ok))){toast('Coche au moins une série avant de terminer.');return}s.fin=true;sauve('seances',ouverte,s,1);ouverte=null;A.stop();rendu();toast('Séance enregistrée.');scrollTo(0,0)},
-  suppr(d){const id=d.id,v=S.seances[id];sauve('seances',id,null,1);ouverte=null;A.stop();rendu();toast('Séance supprimée.',()=>sauve('seances',id,v,1))},
+  serie(d){const s=clone(actif()),q=s.exos[d.i].sets;q.push({kg:q[q.length-1]?.kg??null,reps:null,ok:false});sauveS(ouverte,s);rendu()},
+  moins(d){const s=clone(actif());s.exos[d.i].sets.pop();sauveS(ouverte,s);rendu()},
+  xadd(){const n=$('x-new').value.trim();if(!n)return;const s=clone(actif()),m=prog().seances.flatMap(p=>p.exos).find(x=>x.nom===n)||{nom:n,series:3,reps:'8-12',repos:90,note:''};exoI=s.exos.length;setK=null;s.exos.push({...m,sets:Array.from({length:m.series},()=>({kg:conseil(m,s.sid,ouverte).kg,reps:null,ok:false}))});sauveS(ouverte,s);rendu()},
+  finir(){const s=clone(actif());if(!s.exos.some(x=>x.sets.some(t=>t.ok))){toast('Coche au moins une série avant de terminer.');return}s.fin=true;sauveS(ouverte,s,1);ouverte=null;A.stop();rendu();toast('Séance enregistrée.');scrollTo(0,0)},
+  suppr(d){const id=d.id,v=S.seances[id];if(brouillon?.id===id){A.fermer();return}sauve('seances',id,null,1);ouverte=null;A.stop();rendu();toast('Séance supprimée.',()=>sauve('seances',id,v,1))},
   haut(d){bouge(d,-1)},bas(d){bouge(d,1)},
   pdel(d){const v=prog(),p=clone(v);p.seances[d.i].exos.splice(d.k,1);sauve('config','programme',p,1);fermeDet();rendu();toast('Exercice retiré.',()=>sauve('config','programme',v,1))},
   padd(d){const p=clone(prog()),l=p.seances[d.i].exos;l.push({nom:'Nouvel exercice',series:3,reps:'8-12',repos:90,note:''});sauve('config','programme',p,1);rendu();$('vue').querySelector(`details[data-d="${d.i}-${l.length-1}"]`).open=true},
@@ -696,8 +707,8 @@ jour=auj();
     for(const p in pend){const[c,id]=p.split('/');if(c!==col)continue;if(pend[p]===null)delete n[id];else n[id]=pend[p]}
     const tri=o=>JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k]]),(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort()):v);
     const change=tri(n)!==tri(S[col]);S[col]=n;vu[col]=1;
-    if(vu.jours&&vu.seances&&vu.config&&!pret){pret=true;clearTimeout(lent);etat('À jour');rendu()}
-    else if(pret&&change){if(ouverte&&!S.seances[ouverte])ouverte=null;if(enSaisie()){attente=true;tete()}else rendu()}
+    if(vu.jours&&vu.seances&&vu.config&&!pret){pret=true;clearTimeout(lent);etat('À jour');for(const[k,x]of Object.entries(S.seances))if(!remplie(x)&&!x.note)sauve('seances',k,null,1);rendu()}
+    else if(pret&&change){if(ouverte&&!actif())ouverte=null;if(enSaisie()){attente=true;tete()}else rendu()}
   },()=>{clearTimeout(lent);pret=false;etat('Connexion perdue : rouvre la page')});
   photos=await window.claude.use('photos');dl=await window.claude.use('downloads');if(dl&&$('exp'))$('exp').hidden=false;
 })();
