@@ -4,7 +4,7 @@ const C=window.MUSCU||{},URL_=String(C.url||'').trim().replace(/^(https:\/\/[^\/
 const lit=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},ecrit=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 let ses=lit('muscu-session',null),docs=lit('muscu-docs',{}),file=lit('muscu-file',{}),num=Date.now();
 const ecoute={},$=i=>document.getElementById(i),statut=t=>setTimeout(()=>{$('etat').textContent=t},0);
-const req=(p,o={})=>fetch(URL_+p,{...o,signal:AbortSignal.timeout?AbortSignal.timeout(8000):undefined,headers:{apikey:CLE,'Content-Type':'application/json',...o.headers}});
+const req=(p,o={})=>fetch(URL_+p,{...o,signal:AbortSignal.timeout?AbortSignal.timeout(o.ms||8000):undefined,headers:{apikey:CLE,'Content-Type':'application/json',...o.headers}});
 class Deconnecte extends Error{}
 const garde=j=>{ses={jeton:j.access_token,refresh:j.refresh_token,fin:Date.now()+j.expires_in*1000,uid:j.user.id};ecrit('muscu-session',ses)};
 let enCours=null;
@@ -79,7 +79,18 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ses&&$('p
 setInterval(()=>{if(ses&&Object.keys(file).length)synchro()},30000);
 const db={collection:c=>({onSnapshot(f){ecoute[c]=f;setTimeout(diffuse,0)}}),doc:p=>({set:v=>ecris(p,v),delete:()=>ecris(p,null)})};
 const downloads={async save({filename,data}){const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}};
-window.claude={use:async n=>n==='db'?(await attend,db):n==='downloads'?downloads:null};
+async function sto(p,o={}){
+  const t=await jeton(),r=await req('/storage/v1/object'+p,{ms:60000,...o,headers:{Authorization:'Bearer '+t,...o.headers}});
+  if(!r.ok){const m=await r.text();throw Object.assign(new Error(m),{bucket:/bucket not found|row-level security/i.test(m)})}
+  return r;
+}
+const photos={
+  liste:async()=>(await(await sto('/list/photos',{method:'POST',body:JSON.stringify({prefix:ses.uid,limit:1000,sortBy:{column:'name',order:'asc'}})})).json()).map(x=>x.name),
+  lire:async n=>(await sto(`/authenticated/photos/${ses.uid}/${n}`,{cache:'no-cache'})).blob(),
+  ajoute:(n,b)=>sto(`/photos/${ses.uid}/${n}`,{method:'POST',body:b,headers:{'Content-Type':'image/jpeg','x-upsert':'true'}}),
+  ote:n=>sto(`/photos/${ses.uid}/${n}`,{method:'DELETE'})
+};
+window.claude={use:async n=>n==='photos'?photos:n==='db'?(await attend,db):n==='downloads'?downloads:null};
 if(!URL_||!CLE){$('porte').hidden=false;$('p-form').hidden=true;$('p-msg').textContent='Il reste à remplir config.js avec l\'adresse et la clé publique Supabase.'}
 else if(ses)demarre();else connexion();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
