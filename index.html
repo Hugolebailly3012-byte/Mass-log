@@ -353,7 +353,7 @@ function accHtml(){
   ${barreHtml(g)}${g.act==null&&g.type==='exo'?`<p class="mut" style="text-align:center;margin-top:10px">Note une série de 12 reps ou moins pour lancer le calcul.</p>`:''}
   ${g.type==='poids'&&g.act!=null&&g.cible>g.act?`<p class="mut" style="text-align:center;margin-top:8px;text-wrap:balance"><small>À ${V(r1)} – ${V(r2)} kg par mois, arrivée entre ${q(g.rest/r2)} et ${q(g.rest/r1)}.</small></p>`:''}
   ${B.map((x,i)=>i===butI?'':`<button class="but" data-a="but" data-i="${i}"><span>${E(x.nom)} : ${V(x.cible)}&nbsp;${x.u}</span><em>${x.act==null?'à mesurer':pct(x.pc)+' %'}</em><span class="jau"><s class="ko" style="width:${x.pc||0}%"></s></span></button>`).join('')}</section>
-  <section><h2>Moyennes de la semaine</h2>${scoreSemHtml(l)}<p style="margin:14px 0">${E(phrase(l,1))}</p><div class="tuiles">${tuile('kcal','Calories','kcal',0)}${tuile('prot','Protéines','g',0)}${tuile('gluc','Glucides','g',0)}${tuile('lip','Lipides','g',0)}${tuile('pas','Pas','',0)}${tuile('sommeil','Sommeil','h',1)}${tuile('eau','Eau','L',1)}${tuileS(l,w,c)}</div></section>`;
+  <section><h2>Moyennes de la semaine</h2>${scoreSemHtml(l)}<div class="tuiles" style="margin-top:10px">${tuile('kcal','Calories','kcal',0)}${tuile('prot','Protéines','g',0)}${tuile('gluc','Glucides','g',0)}${tuile('lip','Lipides','g',0)}${tuile('pas','Pas','',0)}${tuile('sommeil','Sommeil','h',1)}${tuile('eau','Eau','L',1)}${tuileS(l,w,c)}</div></section>`;
 }
 const vAccueil=()=>accHtml();
 const tete=()=>{if(vue()==='accueil'&&pret)$('vue').innerHTML=accHtml()};
