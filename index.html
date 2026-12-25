@@ -106,6 +106,9 @@ input[type=checkbox]{width:24px;min-height:24px;accent-color:var(--blue)}
 .cour .go,.pied .go{min-height:60px;font-size:19px;width:100%}
 .ser{width:100%;display:flex;justify-content:space-between;border:0;border-bottom:1px solid var(--line);border-radius:0;font:700 24px/1 "Barlow Condensed",sans-serif;align-items:center}.ser[aria-pressed=true]{color:var(--blue)}
 .pied{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:8px max(16px,3vw) calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.clous{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:22px 32px;margin-top:18px}.clous svg{display:block;width:100%;height:132px}.clous svg text{font:600 13px Barlow,sans-serif;fill:var(--ink)}.clous svg .j{fill:var(--mut);font-weight:500}
+.clous .row{gap:4px 10px}.clous h3{margin-right:auto}.clous .ok{color:var(--blue)}.clous .ko{color:var(--acc)}
+.dots{display:flex;gap:8px;margin-top:10px}.dots i{flex:1;height:26px;border-radius:5px;border:2px solid var(--line)}.dots .on{background:var(--blue);border-color:var(--blue)}
 .vol{display:grid;grid-template-columns:96px minmax(0,1fr) 64px;gap:10px;align-items:center;padding:6px 0}.vol i{height:16px;background:var(--line);border-radius:3px;overflow:hidden}.vol i b{display:block;height:100%;background:var(--blue)}.vol span:last-child{text-align:right;font-weight:600}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.cal button{padding:4px 0;min-height:52px;border-color:transparent;background:var(--soft);font-weight:500;line-height:1.2}.cal button b{display:block;font-size:14px}.cal .h{background:var(--blue);color:var(--bg)}.cal .b{background:var(--red);color:#fff}.cal .t{outline:2px solid var(--ink)}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo figure{margin:0}.duo img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px;background:var(--soft)}
@@ -187,6 +190,49 @@ function conseil(x,sid,id){
   if(plein&&kg){if(halt&&lim&&kg+pasKg>lim)return{txt:vu+` <b>Charge max atteinte : ajoute des reps ou ralentis.</b>`,kg,p};return{txt:vu+` <b>Haut de fourchette : passe à ${V(kg+pasKg)} kg.</b>`,kg:kg+pasKg,p}}
   return{txt:vu+(kg?` <b>Même charge, vise une rep de plus.</b>`:` <b>Vise une rep de plus.</b>`),kg:kg||null,p};
 }
+/* --- semaine dans les clous --- */
+const SUI=[['kcal','Calories','kcal',0,'de calories'],['prot','Protéines','g',0,'de protéines'],['pas','Pas','pas',0,''],['eau','Eau','L',1,"d'eau"],['sommeil','Sommeil','h',1,'de sommeil']];
+let semG=null;
+function suivi(k,l){
+  const c=(obj().cibles||{})[k]||[null,null],t=auj(),J=[0,1,2,3,4,5,6].map(i=>{const d=plus(l,i),v=S.jours[d]?.[k];return{d,v:v??null,cours:d===t&&k!=='sommeil'&&k!=='poids'}});
+  const m=moy(J.filter(x=>!x.cours).map(x=>x.v)),[a,b]=c;
+  return{J,m,a,b,n:J.filter(x=>x.v!=null&&!x.cours).length,etat:m==null||a==null?0:m<a*.98?-1:b&&m>b*1.02?1:2};
+}
+function phrase(l){
+  const o=obj(),moins=[],trop=[],bon=[],et=a=>a.length>1?a.slice(0,-1).join(', ')+' et '+a[a.length-1]:a[0],w=semaine(l);
+  for(const[k,n,u,d,de]of SUI){const x=suivi(k,l);if(x.etat===-1)moins.push(k==='pas'?`${F(x.a-x.m)} pas`:k==='kcal'?`${F(x.a-x.m)} kcal`:`${F(x.a-x.m,d)} ${u} ${de}`);else if(x.etat===1)trop.push(k==='pas'?`${F(x.m-x.b)} pas`:k==='kcal'?`${F(x.m-x.b)} kcal`:`${F(x.m-x.b,d)} ${u} ${de}`);else if(x.etat===2)bon.push(n.toLowerCase())}
+  const p=[];
+  if(moins.length)p.push(`Il manque ${et(moins)} par jour en moyenne.`);
+  if(trop.length)p.push(`Tu dépasses de ${et(trop)} par jour en moyenne.`);
+  if(bon.length){const t=et(bon);p.push(moins.length||trop.length?`Dans les clous : ${t}.`:`Tout ce que tu as noté est dans les clous : ${t}.`)}
+  if(!p.length)p.push(l===lundi(auj())?'Pas encore de journée terminée à comparer à tes cibles.':'Rien à comparer à tes cibles cette semaine-là.');
+  const c=o.seancesSem||4;p.push(w.s>=c?`Séances : ${w.s} sur ${c}, objectif atteint.`:plus(l,6)>=auj()&&l<=auj()?`Séances : ${w.s} sur ${c}, encore ${c-w.s} pour l'objectif.`:`Séances : ${w.s} sur ${c}.`);
+  return p.join(' ');
+}
+function clousHtml(){
+  const l=semG||lundi(auj()),o=obj(),w=semaine(l),c=o.seancesSem||4,cette=l===lundi(auj());
+  return`<div class="row sp"><h2>${cette?'Ma semaine':`Semaine du ${dc(l)}`}</h2><div class="row"><button data-a="semg" data-n="-7" aria-label="Semaine précédente">←</button>${cette?'':'<button data-a="semg" data-n="7" aria-label="Semaine suivante">→</button>'}</div></div>
+  <p class="avis">${E(phrase(l))}</p><p class="mut" style="margin-top:10px"><small>Zone bleue : ta cible. Trait pointillé : ta moyenne. Rond vide : journée en cours, pas encore comptée.</small></p>
+  <div class="clous">${[...SUI,['poids','Poids','kg',1]].map(([k,n,u,d])=>{const x=suivi(k,l),un=u==='pas'?'':' '+u,ci=x.a==null?'':x.b?`${F(x.a,x.a%1?1:0)} – ${F(x.b,x.b%1?1:0)}`:`${F(x.a,x.a%1?1:0)} min`;
+    return`<div><div class="row"><h3>${n}</h3><b class="${x.etat===2?'ok':x.etat?'ko':''}">${x.m==null?'–':F(x.m,d)+un}</b>${ci?`<small class="mut">cible ${ci}</small>`:'<small class="mut">moyenne</small>'}</div><svg data-g="${k}" role="img" aria-label="${n} : moyenne ${F(x.m,d)}${un}${ci?', cible '+ci:''}"></svg></div>`}).join('')}
+  <div><div class="row"><h3>Séances</h3><b class="${w.s>=c?'ok':''}">${w.s} sur ${c}</b></div><div class="dots">${Array.from({length:Math.max(c,w.s)},(_,i)=>`<i class="${i<w.s?'on':''}"></i>`).join('')}</div></div></div>`;
+}
+function clous(){
+  const l=semG||lundi(auj());
+  for(const g of document.querySelectorAll('[data-g]')){
+    const k=g.dataset.g,d=k==='poids'?1:SUI.find(x=>x[0]===k)[3],x=suivi(k,l),W=g.clientWidth,H=132;if(!W)continue;
+    const fini=x.J.filter(q=>!q.cours).map(q=>q.v),v=fini.some(q=>q!=null)?fini:x.J.map(q=>q.v),R=[...v,x.a,x.b].filter(q=>q!=null);let s='';
+    const X=i=>(i+.5)*W/7;s+=x.J.map((q,i)=>`<text class="j" x="${X(i)}" y="${H-3}" text-anchor="middle">${'LMMJVSD'[i]}</text>`).join('');
+    if(R.length){
+      let lo=Math.min(...R),hi=Math.max(...R);const e=(hi-lo)||hi*.1||1;lo-=e*.15;hi+=e*(x.b?.12:.3);const Y=q=>Math.max(18,Math.min(H-22,24+(hi-q)/(hi-lo)*(H-52)));
+      if(x.a!=null){const y=x.b?Y(x.b):4;s=`<rect x="0" width="${W}" y="${y}" height="${Math.max(3,Y(x.a)-y)}" fill="var(--blue)" opacity=".16"/>`+s}
+      if(x.m!=null)s+=`<line x1="0" x2="${W}" y1="${Y(x.m)}" y2="${Y(x.m)}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 5"/>`;
+      s+=x.J.map((q,i)=>{if(q.v==null)return'';const y=Y(q.v),bon=x.a==null||q.v>=x.a&&(!x.b||q.v<=x.b),c=x.a==null?'var(--ink)':bon?'var(--blue)':'var(--acc)';
+        return`<circle cx="${X(i)}" cy="${y}" r="6" fill="${q.cours?'var(--bg)':c}" stroke="${q.cours?'var(--mut)':'var(--bg)'}" stroke-width="2"/><text x="${X(i)}" y="${y-11}" text-anchor="middle" stroke="var(--bg)" stroke-width="4" paint-order="stroke">${F(q.v,d)}</text>`}).join('');
+    }else s+=`<text class="j" x="0" y="50">Rien de noté cette semaine.</text>`;
+    g.innerHTML=s;
+  }
+}
 function avis(){
   const o=obj();if(!o.debut)return'';
   const n=Math.floor(ecart(lundi(o.debut),auj())/7)+1;
@@ -223,11 +269,11 @@ function jauge(k,v){
 }
 const estim=j=>j.prot!=null&&j.gluc!=null&&j.lip!=null?Math.round(j.prot*4+j.gluc*4+j.lip*9):null;
 function semHtml(){
-  const l=lundi(jour),w=semaine(l),o=obj();
+  const l=lundi(jour);
   return`<div class="row sp"><h2>Semaine du ${dc(l)}</h2><div class="row"><button data-a="sem" data-n="-7" aria-label="Semaine précédente">←</button><button data-a="auj">Aujourd'hui</button><button data-a="sem" data-n="7" aria-label="Semaine suivante">→</button></div></div>
   <div class="sem">${[0,1,2,3,4,5,6].map(i=>{const k=plus(l,i),j=S.jours[k]||{},s=Object.values(S.seances).some(s=>s.date===k&&valide(s));
     return`<button data-a="jour" data-d="${k}" aria-pressed="${k===jour}" aria-label="${dt(k)}"><span>${'LMMJVSD'[i]}</span><b>${D(k).getDate()}</b><span>${j.poids!=null?F(j.poids,1):'·'}</span>${s?'<em>séance</em>':''}</button>`}).join('')}</div>
-  <p class="mut">${w.s} séance${w.s>1?'s':''} sur ${o.seancesSem||4}, poids moyen ${F(w.poids,1)} kg, ${F(w.kcal)} kcal par jour en moyenne (sans aujourd'hui). On juge la semaine, pas la journée.</p>`;
+  <p>${E(phrase(l))}</p><p><button class="lk" style="padding-left:0" data-a="versg" data-l="${l}">Voir le graphique de la semaine</button></p>`;
 }
 
 const MAC=['kcal','prot','gluc','lip'],favoris=()=>S.config.repas?.liste||[];
@@ -313,7 +359,7 @@ function vProgres(){
   const o=obj(),deb=lundi(o.debut||Object.keys(S.jours).sort()[0]||auj()),W=[];
   for(let l=lundi(auj());l>=deb&&W.length<26;l=plus(l,-7))W.push(semaine(l));
   const X={};for(const[,s]of seancesTri())for(const x of s.exos){const b=Math.max(0,...x.sets.map(rm)),ok=x.sets.filter(t=>t.ok);if(ok.length)(X[x.nom]??=[]).push({d:s.date,b,ok})}
-  return`<section><div class="row sp"><h2>Poids</h2><select id="plage" style="width:auto" aria-label="Période">${[['30','30 jours'],['90','90 jours'],['9999','Tout']].map(([v,t])=>`<option value="${v}" ${v===plage?'selected':''}>${t}</option>`).join('')}</select></div><svg id="graph" role="img" aria-label="Courbe du poids"></svg></section>
+  return`<section id="clous">${clousHtml()}</section><section><div class="row sp"><h2>Poids</h2><select id="plage" style="width:auto" aria-label="Période">${[['30','30 jours'],['90','90 jours'],['9999','Tout']].map(([v,t])=>`<option value="${v}" ${v===plage?'selected':''}>${t}</option>`).join('')}</select></div><svg id="graph" role="img" aria-label="Courbe du poids"></svg></section>
   <section id="bilan"><h2>Bilan de la semaine</h2><p class="avis">${E(avis())}</p><textarea id="bil" readonly aria-label="Bilan à copier" style="margin-top:12px">${E(bilan())}</textarea><button class="go" data-a="copier" style="margin-top:10px">Copier pour Claude</button></section>
   <section><h2>Volume par muscle</h2><p class="mut" style="margin-bottom:10px">Séries faites cette semaine sur les séries prévues. Un muscle qui aide compte pour une demi-série.</p>${volume(lundi(auj())).map(v=>`<div class="vol"><span>${v.g}</span><i><b style="width:${v.p?Math.min(100,v.n/v.p*100):100}%"></b></i><span>${V(v.n)} / ${V(v.p)}</span></div>`).join('')}</section>
   <section>${calHtml()}</section>
@@ -330,7 +376,7 @@ function calHtml(){
 function bilan(){
   let l=lundi(auj());if(D(auj()).getDay()!==0&&semaine(plus(l,-7)).n)l=plus(l,-7);
   const w=semaine(l),p=semaine(plus(l,-7)),o=obj(),L=[`BILAN MUSCU, semaine du ${dc(l)} au ${dc(w.f)}`];
-  L.push(`Poids moyen : ${F(w.poids,1)} kg (${w.n} pesée${w.n>1?'s':''})${w.poids!=null&&p.poids!=null?`, écart ${w.poids>=p.poids?'+':''}${F(w.poids-p.poids,1)} kg`:''}`,`Par jour (jours terminés) : ${F(w.kcal)} kcal, ${F(w.prot)} g de protéines, ${F(w.pas)} pas, ${F(w.som,1)} h de sommeil`,`Séances : ${w.s} sur ${o.seancesSem||4}`);
+  L.push(`Poids moyen : ${F(w.poids,1)} kg (${w.n} pesée${w.n>1?'s':''})${w.poids!=null&&p.poids!=null?`, écart ${w.poids>=p.poids?'+':''}${F(w.poids-p.poids,1)} kg`:''}`,`Par jour (jours terminés) : ${F(w.kcal)} kcal, ${F(w.prot)} g de protéines, ${F(w.pas)} pas, ${F(w.som,1)} h de sommeil`,`En clair : ${phrase(l)}`);
   for(const[,s]of seancesTri().reverse())if(s.date>=l&&s.date<=w.f){L.push('',`${s.nom} (${dc(s.date)})`);for(const x of s.exos){const k=x.sets.filter(t=>t.ok);if(k.length)L.push(`- ${x.nom} : ${k.map(t=>(t.kg?V(t.kg)+'×':'')+t.reps).join(', ')}`)}if(s.note)L.push(`Note : ${s.note}`)}
   const m=mesures().filter(x=>x.d<=w.f).pop();if(m)L.push('',`Mensurations (${dc(m.d)}) : ${ME.filter(([k])=>m[k]!=null).map(([k,n])=>`${n.toLowerCase()} ${V(m[k])} cm`).join(', ')}`);
   const no=Object.keys(S.jours).filter(k=>k>=l&&k<=w.f&&S.jours[k].notes).sort();if(no.length)L.push('','Notes :',...no.map(k=>`- ${dc(k)} : ${S.jours[k].notes}`));
@@ -394,7 +440,7 @@ function graph(){
   const L=k[k.length-1],xl=Math.min(x(L)+8,w-58);s+=`<text x="${xl}" y="${y(moy7(L))+18}" style="fill:var(--acc);font-weight:600">moyenne</text>`;
   g.innerHTML=s;
 }
-const ro=new ResizeObserver(()=>graph());
+const ro=new ResizeObserver(()=>{graph();clous()});
 
 /* --- vue Programme --- */
 function vProgramme(){
@@ -424,7 +470,7 @@ function rendu(){
   document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   document.body.dataset.v=v;const plein=v==='seance'&&!!actif();plein?document.body.dataset.s=1:delete document.body.dataset.s;veille(plein);ro.disconnect();m.innerHTML=VUES[v]();tete();
   op.forEach(d=>m.querySelector(`details[data-d="${d}"]`)?.setAttribute('open',''));
-  if($('graph')){ro.observe($('graph'));graph()}
+  if($('graph')){ro.observe($('graph'));graph();clous()}
   if(v==='corps'){ph===null&&!phErr?phCharge():phImg()}
   if(f&&$(f)&&m.contains($(f)))$(f).focus({preventScroll:true});
 }
@@ -527,6 +573,8 @@ const A={
   fdel(d){const v=clone(favoris()),l=clone(v);l.splice(d.i,1);sauve('config','repas',{liste:l},1);fermeDet();rendu();toast('Repas supprimé de ta liste.',()=>sauve('config','repas',{liste:v},1))},
   bilan(){location.hash='progres';setTimeout(()=>$('bilan')?.scrollIntoView(),80)},
   async copier(){try{await navigator.clipboard.writeText($('bil').value);toast('Bilan copié. Colle-le dans ta conversation avec Claude.')}catch{$('bil').select();toast('Sélectionné : copie-le avec le menu du téléphone.')}},
+  semg(d){semG=plus(semG||lundi(auj()),+d.n);if(semG===lundi(auj()))semG=null;$('clous').innerHTML=clousHtml();clous()},
+  versg(d){semG=d.l===lundi(auj())?null:d.l;location.hash='progres'},
   mois(d){const[a,m]=mois.split('-').map(Number);mois=iso(new Date(a,m-1+ +d.n,1)).slice(0,7);rendu()},
   caljour(d){jour=d.d;location.hash='jour'},
   phvue(d){phVue=d.v;phA=phB=null;phMaj()},
