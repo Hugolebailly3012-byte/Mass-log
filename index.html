@@ -68,6 +68,7 @@ body[data-s] #repos{bottom:calc(77px + env(safe-area-inset-bottom))}#repos[data-
 
 <style>
 main{padding-block:18px 40px}main section,.cadre{background:var(--carte);border:1px solid var(--bord);border-radius:20px;padding:16px;margin-bottom:12px}#score{padding:0;border:0;background:none}
+section .score{background:var(--soft);border-color:transparent;border-radius:16px}#score .score{background:var(--carte);border-color:var(--bord);border-radius:20px}
 main section>h2,main section>.row>h2{font-size:20px}
 .fl{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;text-align:center;gap:8px;margin-bottom:12px}.fl h2{font-size:19px;margin:0}.fl button{padding:0;background:var(--soft);border-color:transparent}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px;text-align:center}.trio div,.duel div{background:var(--soft);border-radius:14px;padding:10px 8px}.trio small,.trio b,.duel small,.duel b{display:block}.trio small,.duel small{font-size:13px;color:var(--mut)}.trio b{font-size:20px;line-height:1.25}
@@ -232,6 +233,22 @@ function score(d){
   return{pc:Math.round(p/(tot||1)*100),q:pn?p/pn*100:0,n,manque,reste,trop,juge:j.kcal!=null&&n>=3};
 }
 const nivS=x=>x.q>=95?1:x.q>=80?2:x.q>=60?3:4;
+/* note de la semaine sur 100 : moyennes des jours terminés, séances comparées au rythme prévu */
+const PTW=[['kcal',30,'les calories'],['prot',15,'les protéines'],['sommeil',15,'le sommeil'],['pas',8,'les pas'],['eau',7,"l'eau"]];
+function scoreSem(l){
+  let p=0,tot=0;const perte=[];
+  for(const[k,w,nom]of PTW){const c=cib(k),m=suivi(k,l).m;if(c?.[0]==null||m==null)continue;const q=m<c[0]?m/c[0]:c[1]&&m>c[1]?Math.max(0,1-2*(m/c[1]-1)):1;p+=q*w;tot+=w;perte.push([(1-q)*w,nom])}
+  if(!tot)return null;
+  const c=obj().seancesSem||4,finis=Math.max(0,Math.min(7,ecart(l,auj()))),prevu=c*finis/7;
+  if(prevu>0){const q=Math.min(1,semaine(l).s/prevu);p+=q*25;tot+=25;perte.push([(1-q)*25,'les séances'])}
+  return{n:Math.round(p/tot*100),leviers:perte.filter(x=>x[0]/tot>=.01).sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>x[1])};
+}
+function scoreSemHtml(l){
+  const x=scoreSem(l),y=scoreSem(plus(l,-7)),L=2*Math.PI*36;
+  if(!x)return`<div class="score"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="36" fill="none" stroke="var(--line)" stroke-width="8"/><text x="42" y="50" text-anchor="middle">–</text></svg><div><b>Score de la semaine</b><p>Il s'affichera après ta première journée terminée.</p></div></div>`;
+  const n=nivS({q:x.n}),T=['','Semaine parfaite, continue !','Très bonne semaine','Semaine moyenne','Semaine hors cadre'][n],d=y?x.n-y.n:null;
+  return`<div class="score"><svg viewBox="0 0 84 84" role="img" aria-label="Score de la semaine : ${x.n} sur 100"><circle cx="42" cy="42" r="36" fill="none" stroke="var(--line)" stroke-width="8"/>${x.n?`<circle cx="42" cy="42" r="36" fill="none" stroke="${COUL[n]}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${L*x.n/100} ${L*2}" transform="rotate(-90 42 42)"/>`:''}<text x="42" y="46" text-anchor="middle">${x.n}</text><text x="42" y="61" text-anchor="middle" style="font-size:13px;font-weight:500;fill:var(--mut)">/100</text></svg><div><b>${T}</b><p>${x.leviers.length?`Pour monter : ${x.leviers.join(' et ')}.`:'Rien à corriger.'}${d==null?'':` ${d>0?'+'+d:d<0?'−'+-d:'Pareil'}${d?` point${Math.abs(d)>1?'s':''}`:''} ${d?'par rapport à':'que'} la semaine passée.`}</p></div></div>`;
+}
 function scoreHtml(d){
   const x=score(d),t=auj(),et=a=>a.length>1?a.slice(0,-1).join(', ')+' et '+a[a.length-1]:a[0]||'';let T,P='',c='var(--ink)';
   if(d>t){T='Journée à venir';P='Rien à noter pour le moment.'}
@@ -336,7 +353,7 @@ function accHtml(){
   ${barreHtml(g)}${g.act==null&&g.type==='exo'?`<p class="mut" style="text-align:center;margin-top:10px">Note une série de 12 reps ou moins pour lancer le calcul.</p>`:''}
   ${g.type==='poids'&&g.act!=null&&g.cible>g.act?`<p class="mut" style="text-align:center;margin-top:8px;text-wrap:balance"><small>À ${V(r1)} – ${V(r2)} kg par mois, arrivée entre ${q(g.rest/r2)} et ${q(g.rest/r1)}.</small></p>`:''}
   ${B.map((x,i)=>i===butI?'':`<button class="but" data-a="but" data-i="${i}"><span>${E(x.nom)} : ${V(x.cible)}&nbsp;${x.u}</span><em>${x.act==null?'à mesurer':pct(x.pc)+' %'}</em><span class="jau"><s class="ko" style="width:${x.pc||0}%"></s></span></button>`).join('')}</section>
-  <section><h2>Moyennes de la semaine</h2><p style="margin-bottom:14px">${E(phrase(l,1))}</p><div class="tuiles">${tuile('kcal','Calories','kcal',0)}${tuile('prot','Protéines','g',0)}${tuile('gluc','Glucides','g',0)}${tuile('lip','Lipides','g',0)}${tuile('pas','Pas','',0)}${tuile('sommeil','Sommeil','h',1)}${tuile('eau','Eau','L',1)}${tuileS(l,w,c)}</div></section>`;
+  <section><h2>Moyennes de la semaine</h2>${scoreSemHtml(l)}<p style="margin:14px 0">${E(phrase(l,1))}</p><div class="tuiles">${tuile('kcal','Calories','kcal',0)}${tuile('prot','Protéines','g',0)}${tuile('gluc','Glucides','g',0)}${tuile('lip','Lipides','g',0)}${tuile('pas','Pas','',0)}${tuile('sommeil','Sommeil','h',1)}${tuile('eau','Eau','L',1)}${tuileS(l,w,c)}</div></section>`;
 }
 const vAccueil=()=>accHtml();
 const tete=()=>{if(vue()==='accueil'&&pret)$('vue').innerHTML=accHtml()};
@@ -463,7 +480,7 @@ function calHtml(){
 function bilan(){
   let l=lundi(auj());if(D(auj()).getDay()!==0&&semaine(plus(l,-7)).n)l=plus(l,-7);
   const w=semaine(l),p=semaine(plus(l,-7)),o=obj(),L=[`BILAN MUSCU, semaine du ${dc(l)} au ${dc(w.f)}`];
-  L.push(`Poids moyen : ${F(w.poids,1)} kg (${w.n} pesée${w.n>1?'s':''})${w.poids!=null&&p.poids!=null?`, écart ${w.poids>=p.poids?'+':''}${F(w.poids-p.poids,1)} kg`:''}`,`Par jour (jours terminés) : ${F(w.kcal)} kcal, ${F(w.prot)} g de protéines, ${F(w.pas)} pas, ${F(w.som,1)} h de sommeil`,`En clair : ${phrase(l)}`);
+  L.push(`Poids moyen : ${F(w.poids,1)} kg (${w.n} pesée${w.n>1?'s':''})${w.poids!=null&&p.poids!=null?`, écart ${w.poids>=p.poids?'+':''}${F(w.poids-p.poids,1)} kg`:''}`,`Par jour (jours terminés) : ${F(w.kcal)} kcal, ${F(w.prot)} g de protéines, ${F(w.pas)} pas, ${F(w.som,1)} h de sommeil`,...(scoreSem(l)?[`Score : ${scoreSem(l).n}/100`]:[]),`En clair : ${phrase(l)}`);
   for(const[,s]of seancesTri().reverse())if(s.date>=l&&s.date<=w.f){L.push('',`${s.nom} (${dc(s.date)})`);for(const x of s.exos){const k=x.sets.filter(t=>t.ok);if(k.length)L.push(`- ${x.nom} : ${k.map(t=>(t.kg?V(t.kg)+'×':'')+t.reps).join(', ')}`)}if(s.note)L.push(`Note : ${s.note}`)}
   const m=mesures().filter(x=>x.d<=w.f).pop();if(m)L.push('',`Mensurations (${dc(m.d)}) : ${ME.filter(([k])=>m[k]!=null).map(([k,n])=>`${n.toLowerCase()} ${V(m[k])} cm`).join(', ')}`);
   const no=Object.keys(S.jours).filter(k=>k>=l&&k<=w.f&&S.jours[k].notes).sort();if(no.length)L.push('','Notes :',...no.map(k=>`- ${dc(k)} : ${S.jours[k].notes}`));
