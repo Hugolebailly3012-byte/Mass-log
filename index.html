@@ -100,7 +100,7 @@ main section>h2,main section>.row>h2{font-size:20px}
 details{border-top:1px solid var(--line)}summary{padding:12px 0;cursor:pointer;min-height:44px;display:flex;justify-content:space-between;gap:14px}.row button,#toast button,#repos button{flex:none}summary .r{margin-left:auto;font-weight:600;flex:none}summary::after{content:"+";flex:none;order:3;color:var(--mut)}details[open] summary::after{content:"–"}
 details[open]{padding-bottom:14px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:10px 6px;border-top:1px solid var(--line)}th{font-size:14px;color:var(--mut);border:0;font-weight:500}th:first-child,td:first-child{text-align:left}
-#graph{display:block;width:100%;height:290px}#graph text{font:500 13px "Red Hat Display",sans-serif;fill:var(--mut)}
+#graph{display:block;width:100%;height:200px}#graph text{font:500 13px "Red Hat Display",sans-serif;fill:var(--mut)}
 .avis{background:var(--soft);padding:14px 16px;border-radius:16px;font-size:16px}
 .ed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.ed .w{grid-column:1/-1}.ed label{font-size:14px;color:var(--mut)}
 ul{padding-left:20px;margin:0}li{margin:5px 0;max-width:68ch}
@@ -115,7 +115,7 @@ input[type=checkbox]{width:24px;min-height:24px;accent-color:var(--blue)}
 .cour .go,.pied .go{min-height:60px;font-size:19px;width:100%}
 .ser{background:none;width:100%;display:flex;justify-content:space-between;border:0;border-bottom:1px solid var(--line);border-radius:0;font:700 24px/1 "Red Hat Display",sans-serif;align-items:center}.ser[aria-pressed=true]{color:var(--blue)}
 .pied{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:8px max(16px,3vw) calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 2fr;gap:10px}
-.clous{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:22px 32px;margin-top:18px}.clous svg{display:block;width:100%;height:132px}.clous svg text{font:600 13px "Red Hat Display",sans-serif;fill:var(--ink)}.clous svg .j{fill:var(--mut);font-weight:500}
+.clous{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:22px 32px;margin-top:18px}.clous svg{display:block;width:100%;height:104px}.clous svg text{font:600 13px "Red Hat Display",sans-serif;fill:var(--ink)}.clous svg .j{fill:var(--mut);font-weight:500}
 .clous .row{gap:4px 10px}.clous h3{margin-right:auto}.clous .ok{color:var(--blue)}.clous .ko{color:var(--acc)}
 .dots{display:flex;gap:8px;margin-top:10px}.dots i{flex:1;height:26px;border-radius:5px;border:2px solid var(--line)}.dots .on{background:var(--blue);border-color:var(--blue)}
 .vol{display:grid;grid-template-columns:96px minmax(0,1fr) 64px;gap:10px;align-items:center;padding:6px 0}.vol i{height:16px;background:var(--line);border-radius:3px;overflow:hidden}.vol i b{display:block;height:100%;background:var(--blue)}.vol span:last-child{text-align:right;font-weight:600}
@@ -126,6 +126,33 @@ input[type=checkbox]{width:24px;min-height:24px;accent-color:var(--blue)}
 </style>
 <style>#porte{position:fixed;inset:0;z-index:9;background:var(--bg);color:var(--ink);display:grid;place-content:center;padding:20px}#porte div{display:grid;gap:14px;width:min(340px,88vw)}#porte h2{font-size:44px;margin:0 0 14px}#porte input{background:var(--soft)}#porte button{background:var(--red);color:#0c0d10;border:0}#p-msg{min-height:48px;margin-top:14px;max-width:340px}</style>
 <form id="porte" hidden><h2>Journal muscu</h2><div id="p-form"><label for="p-mail">Email</label><input id="p-mail" type="email" autocomplete="username" required><label for="p-mdp">Mot de passe</label><input id="p-mdp" type="password" autocomplete="current-password" required><button>Se connecter</button></div><p id="p-msg" role="status"></p></form>
+<style>
+/* densité fine */
+body{padding-bottom:84px}body[data-s]{padding-bottom:150px}.fl+button{margin-bottom:8px}
+body{font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums}small,.mut small{font-size:13px}
+.top{min-height:44px}header h1{font-size:15px;font-weight:600}header a{font-size:13px}#etat{font-size:12px}
+nav a{font-size:13px;min-height:52px;font-weight:500}#repos{bottom:calc(53px + env(safe-area-inset-bottom))}
+button{min-height:40px;padding:6px 12px;font-size:14px;border-radius:10px}input,select{min-height:40px;border-radius:10px;padding:6px 10px}
+main{padding-block:6px 24px}main section,.cadre,.cour{padding:14px;border-radius:14px;margin-bottom:8px}.duel{gap:8px;margin-bottom:8px}.duel div{border-radius:14px;padding:10px 12px}
+main h2,main section>h2,main section>.row>h2,.fl h2{font-size:15px;font-weight:600}main h2{margin-bottom:8px}main h3{font-size:14px;font-weight:600}.fl{margin-bottom:8px;grid-template-columns:40px minmax(0,1fr) 40px}
+.avis{font-size:14px;padding:10px 12px;border-radius:10px}
+.une{display:grid;grid-template-columns:128px minmax(0,1fr);gap:22px;align-items:center;padding:8px 0 4px}.une small{font-size:13px;color:var(--mut)}.une .gd{font-size:26px;font-weight:600;line-height:1.25}
+.une .anneau{width:128px}.une .anneau b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:600;letter-spacing:0}.une .anneau b i{font-size:14px;margin-left:3px}
+.but{background:none;border-radius:0;padding:8px 0 4px;margin-top:6px;font-size:13px;gap:6px 10px}.but em{color:var(--mut);font-weight:500}.but .fil{grid-column:1/-1}
+.fil{display:block;position:relative;height:3px;border-radius:2px;background:var(--line)}.fil u{position:absolute;top:-4px;height:11px;border-radius:3px;background:#4b4f59}.fil s{position:absolute;left:0;top:0;height:3px;border-radius:2px}
+.fil.seg{background:none;display:flex;gap:4px}.fil.seg i{flex:1;height:3px;border-radius:2px;background:var(--line)}
+.tet{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:10px;margin-top:20px;font-size:13px;color:var(--mut)}.tet h2{margin:0;color:var(--ink)}.tet b{font-size:20px;margin-left:6px}
+.lgn{width:100%;display:grid;grid-template-columns:76px minmax(0,1fr) 62px 56px;gap:12px;align-items:center;min-height:46px;padding:0;border:0;border-bottom:1px solid #1c1e24;border-radius:0;background:none;font-size:13px;font-weight:500;text-align:left}.lgn b{font-size:16px;font-weight:600;text-align:right;white-space:nowrap}.lgn small{font-size:13px;color:var(--mut);text-align:right;white-space:nowrap}
+.pie{font-size:13px;color:var(--mut);margin-top:12px}
+.score{grid-template-columns:60px minmax(0,1fr);gap:14px;padding:10px 14px;border-radius:14px}#score .score{border-radius:14px}.score svg{width:60px;height:60px}.score b{font-size:15px}.score p{font-size:13px}
+.sem{margin:0 0 8px}.sem button{min-height:66px;padding:6px 0;font-size:12px;gap:1px;border-radius:9px}.sem button b{font-size:16px}.sem em{font-size:11px}
+.champs{grid-template-columns:minmax(0,1fr)!important;gap:0}.champs>div:not(.w){display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,1.1fr) 88px;gap:12px;align-items:center;padding:5px 0;border-top:1px solid var(--bord)}.champs>div:first-child{border-top:0}.champs label{font-size:14px;font-weight:500;white-space:nowrap}.champs input{order:3;margin:0;font-size:17px;font-weight:600;text-align:right}.champs .m{padding:0;min-height:0;font-size:12px;line-height:1.3}.champs .m i{height:3px}.champs .w{padding-top:8px}
+.total{margin:10px 0}.total b{font-size:19px}.total small{font-size:12px;color:var(--mut)}.lig{padding:7px 0}summary{padding:9px 0;min-height:40px;font-size:14px}
+.clous{gap:12px 32px;margin-top:10px}.clous svg text{font-size:12px}.clous h3{font-size:14px}.dots i{height:12px;border-radius:4px}
+.vol{padding:3px 0;font-size:13px;grid-template-columns:84px minmax(0,1fr) 62px}.vol i{height:6px}.cal button{min-height:40px;font-size:13px}.cal button b{font-size:12px}table{font-size:13px}th,td{padding:7px 4px}th{font-size:12px}
+.choix{gap:8px}.choix button{padding:11px 14px}.choix b{font-size:17px}.choix span,.choix em{font-size:13px}#bil{min-height:180px;font-size:16px}
+.seance .cadre h2{font-size:20px}.trio{margin-top:10px}.trio div{padding:7px 6px;border-radius:10px}.trio b{font-size:17px}.duel b{font-size:19px}.ser{font-size:17px}.pas input{font-size:34px}
+</style>
 <main class="in" id="vue"><p class="mut">Ouverture de ton journal…</p></main>
 <p class="in"><button class="lk" id="sortie" hidden>Se déconnecter</button></p>
 <script src="config.js"></script><script src="base.js"></script>
@@ -243,12 +270,6 @@ function scoreSem(l){
   if(prevu>0){const q=Math.min(1,semaine(l).s/prevu);p+=q*25;tot+=25;perte.push([(1-q)*25,'les séances'])}
   return{n:Math.round(p/tot*100),leviers:perte.filter(x=>x[0]/tot>=.01).sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>x[1])};
 }
-function scoreSemHtml(l){
-  const x=scoreSem(l),y=scoreSem(plus(l,-7)),L=2*Math.PI*36;
-  if(!x)return`<div class="score"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="36" fill="none" stroke="var(--line)" stroke-width="8"/><text x="42" y="50" text-anchor="middle">–</text></svg><div><b>Score de la semaine</b><p>Il s'affichera après ta première journée terminée.</p></div></div>`;
-  const n=nivS({q:x.n}),T=['','Semaine parfaite, continue !','Très bonne semaine','Semaine moyenne','Semaine hors cadre'][n],d=y?x.n-y.n:null;
-  return`<div class="score"><svg viewBox="0 0 84 84" role="img" aria-label="Score de la semaine : ${x.n} sur 100"><circle cx="42" cy="42" r="36" fill="none" stroke="var(--line)" stroke-width="8"/>${x.n?`<circle cx="42" cy="42" r="36" fill="none" stroke="${COUL[n]}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${L*x.n/100} ${L*2}" transform="rotate(-90 42 42)"/>`:''}<text x="42" y="46" text-anchor="middle">${x.n}</text><text x="42" y="61" text-anchor="middle" style="font-size:13px;font-weight:500;fill:var(--mut)">/100</text></svg><div><b>${T}</b><p>${x.leviers.length?`Pour monter : ${x.leviers.join(' et ')}.`:'Rien à corriger.'}${d==null?'':` ${d>0?'+'+d:d<0?'−'+-d:'Pareil'}${d?` point${Math.abs(d)>1?'s':''}`:''} ${d?'par rapport à':'que'} la semaine passée.`}</p></div></div>`;
-}
 function scoreHtml(d){
   const x=score(d),t=auj(),et=a=>a.length>1?a.slice(0,-1).join(', ')+' et '+a[a.length-1]:a[0]||'';let T,P='',c='var(--ink)';
   if(d>t){T='Journée à venir';P='Rien à noter pour le moment.'}
@@ -263,7 +284,7 @@ function scoreHtml(d){
     P=[x.reste.length?`${n===1?'Seul détail : il':'Il'} a manqué ${et(x.reste)}.`:'',x.trop.length?`Au-dessus de la cible : ${et(x.trop)}.`:'',x.manque.length?`Pas noté : ${et(x.manque)}.`:'',n===4?'Une journée ne change rien : la suivante repart normalement.':''].filter(Boolean).join(' ');
   }
   const L=2*Math.PI*36;
-  return`<div class="score" role="status"><svg viewBox="0 0 84 84" role="img" aria-label="${x.pc} % complété"><circle cx="42" cy="42" r="36" fill="none" stroke="var(--line)" stroke-width="8"/>${x.pc?`<circle cx="42" cy="42" r="36" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${L*x.pc/100} ${L*2}" transform="rotate(-90 42 42)"/>`:''}<text x="42" y="50" text-anchor="middle">${x.pc}<tspan font-size="13">%</tspan></text></svg><div><b>${T}</b><p>${E(P||`Complétée à ${x.pc} %.`)}</p></div></div>`;
+  return`<div class="score" role="status"><svg viewBox="0 0 84 84" role="img" aria-label="${x.pc} % complété"><circle cx="42" cy="42" r="36" fill="none" stroke="var(--line)" stroke-width="8"/>${x.pc?`<circle cx="42" cy="42" r="36" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${L*x.pc/100} ${L*2}" transform="rotate(-90 42 42)"/>`:''}<text x="42" y="50" text-anchor="middle">${x.pc}<tspan font-size="16">%</tspan></text></svg><div><b>${T}</b><p>${E(P||`Complétée à ${x.pc} %.`)}</p></div></div>`;
 }
 function suivi(k,l){
   const c=cib(k)||[null,null],t=auj(),J=[0,1,2,3,4,5,6].map(i=>{const d=plus(l,i),v=S.jours[d]?.[k];return{d,v:v??null,cours:d===t&&!/sommeil|poids/.test(k)}});
@@ -292,7 +313,7 @@ function clousHtml(){
 function clous(){
   const l=semG||lundi(auj());
   for(const g of document.querySelectorAll('[data-g]')){
-    const k=g.dataset.g,d=k==='poids'?1:SUI.find(x=>x[0]===k)[3],x=suivi(k,l),W=g.clientWidth,H=132;if(!W)continue;
+    const k=g.dataset.g,d=k==='poids'?1:SUI.find(x=>x[0]===k)[3],x=suivi(k,l),W=g.clientWidth,H=104;if(!W)continue;
     const fini=x.J.filter(q=>!q.cours).map(q=>q.v),v=fini.some(q=>q!=null)?fini:x.J.map(q=>q.v),R=[...v,x.a,x.b].filter(q=>q!=null);let s='';
     const X=i=>(i+.5)*W/7;s+=x.J.map((q,i)=>`<text class="j" x="${X(i)}" y="${H-3}" text-anchor="middle">${'LMMJVSD'[i]}</text>`).join('');
     if(R.length){
@@ -330,30 +351,29 @@ function but(b){
 }
 const pct=p=>p==null?'–':p>=100?'100':F(Math.min(99.9,p),1);
 let butI=0;
-function barreHtml(g){
-  if(g.dep==null)return'';const d=g.dep,c=g.cible,sens=c>=d?1:-1,L=g.paliers?.length?[...new Set([...g.paliers,c])]:[1,2,3,4,5].map(i=>Math.round((d+(c-d)*i/5)*2)/2);
-  const P=L.filter(p=>(p-d)*sens>0&&(c-p)*sens>=0).sort((x,y)=>(x-y)*sens),x=v=>Math.max(0,Math.min(100,(v-d)/(c-d)*100)),m=g.act??d;
-  return`<div class="barre" role="img" aria-label="${E(g.nom)} : ${pct(g.pc)} %"><div class="tige"></div><div class="plein" style="width:${x(m)}%"></div>${P.map((p,i)=>{const h=34+i*42/Math.max(1,P.length-1),a=i?P[i-1]:d,q=Math.max(0,Math.min(100,(m-a)/(p-a)*100));return`<div class="disque" style="left:${x(p)}%;height:${h}px;top:${39-h/2}px"><i style="height:${q}%"></i></div><span style="left:${x(p)}%">${V(p)}</span>`}).join('')}</div>`;
+/* une ligne : barre, zone grise à viser, moyenne, objectif */
+function ligne(k,n,u,d){
+  const l=lundi(auj()),x=suivi(k,l),q=repere(k),co=COUL[niveau(k,x.m)],a=x.a!=null?x.a*.98:q?q*.85:null,b=x.a!=null?(x.b?x.b*1.02:null):q?q*1.15:null,max=b?((a+b)/2)/.75:a?a/.75:null,z=v=>Math.max(0,Math.min(100,v/max*100));
+  return`<button class="lgn" data-a="versg" data-l="${l}"><span>${n}</span><span class="fil">${max?`<u style="left:${z(a)}%;right:${b?100-z(b):0}%"></u>`:''}<s style="background:${co};width:${max&&x.m!=null?z(x.m):0}%"></s></span><b>${F(x.m,d)}${x.m!=null&&u?' '+u:''}</b><small>${x.a!=null?lab(k).replace(' min',''):q?F(q):''}</small></button>`;
 }
-function tuile(k,n,u,d){
-  const l=lundi(auj()),x=suivi(k,l),rep=repere(k),co=COUL[niveau(k,x.m)],max=x.a!=null?(x.b?x.b*1.25:x.a*1.4):rep?rep*1.4:null,g=x.a==null&&rep?x.m-rep:x.m<x.a?x.m-x.pa:x.b&&x.m>x.b?x.m-x.pb:0;
-  const e=x.m==null||max==null?'':niveau(k,x.m)===1?'ok':(g<0?'−':'+')+F(Math.abs(g),d),ob=x.a!=null?lab(k):rep?`≈ ${F(rep)}`:'';
-  return`<button data-a="versg" data-l="${l}"><span class="l">${n}<b style="color:${co}">${e}</b></span><span class="v">${F(x.m,d)} <small>${u}</small></span><span class="jau">${x.a!=null?`<u style="left:${x.a/max*100}%;right:${x.b?100-x.b/max*100:0}%"></u>`:rep?`<u style="left:${rep*.85/max*100}%;right:${100-rep*1.15/max*100}%"></u>`:''}<s style="background:${co};width:${max&&x.m!=null?Math.min(100,x.m/max*100):0}%"></s></span>${ob?`<span class="o">objectif ${ob}</span>`:''}</button>`;
-}
-function tuileS(l,w,c){
+function ligneS(l,w,c){
   const j=Math.max(0,ecart(auj(),plus(l,6))+1-(Object.values(S.seances).some(s=>s.date===auj()&&valide(s))?1:0)),m=c-w.s,co=COUL[m<=0?1:m<=j?2:m-j===1?3:4];
-  return`<button data-a="versg" data-l="${l}"><span class="l">Séances<b style="color:${co}">${m<=0?'ok':'encore '+m}</b></span><span class="v">${w.s} <small>faite${w.s>1?'s':''}</small></span><span class="jau"><s style="background:${co};width:${Math.min(100,w.s/c*100)}%"></s></span><span class="o">objectif ${c}</span></button>`;
+  return`<button class="lgn" data-a="versg" data-l="${l}"><span>Séances</span><span class="fil seg">${Array.from({length:Math.max(c,w.s)},(_,i)=>`<i style="${i<w.s?'background:'+co:''}"></i>`).join('')}</span><b>${w.s}</b><small>${c}</small></button>`;
+}
+function arrivee(){
+  const g=buts().map(but).find(b=>b.type==='poids');if(!g||g.act==null||g.cible<=g.act)return'';
+  const[r1,r2]=obj().rythme||[1,1.5],q=n=>{const x=new Date();x.setDate(x.getDate()+n*30.44);return x.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})};
+  return`À ${V(r1)} – ${V(r2)} kg par mois, ${V(g.cible)} kg entre ${q(g.rest/r2)} et ${q(g.rest/r1)}.`;
 }
 function accHtml(){
-  const B=buts().map(but);butI=Math.min(butI,B.length-1);const g=B[butI],R=2*Math.PI*120,n=g.pc==null?0:g.pc>=100?100:g.pc>0?Math.max(1,Math.floor(g.pc)):0,tr=R/100;
-  const l=lundi(auj()),w=semaine(l),c=obj().seancesSem||4,[r1,r2]=obj().rythme||[1,1.5],q=n=>{const x=new Date();x.setDate(x.getDate()+n*30.44);return x.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})};
-  return`<section><p class="acc-t">${E(g.nom)} : ${V(g.cible)} ${g.u}</p>
-  <div class="anneau"><svg viewBox="0 0 268 268" role="img" aria-label="${pct(g.pc)} % de l'objectif"><circle cx="134" cy="134" r="120" fill="none" stroke="#33363d" stroke-width="20" stroke-dasharray="3 ${tr-3}" transform="rotate(-90 134 134)"/>${n?`<circle cx="134" cy="134" r="120" fill="none" stroke="var(--red)" stroke-width="20" stroke-dasharray="${`3 ${tr-3} `.repeat(n-1)}3 ${R}" transform="rotate(-90 134 134)"/>`:''}</svg>
-   <div><b>${pct(g.pc)}<i> %</i></b><strong>${g.act==null?'à mesurer':F(g.act,1)+' '+g.u}</strong><small>${g.rest==null?'':g.pc>=100?'objectif atteint':`encore ${F(g.rest,1)} ${g.u}`}</small>${g.note&&g.act!=null?`<small>${g.note}</small>`:''}</div></div>
-  ${barreHtml(g)}${g.act==null&&g.type==='exo'?`<p class="mut" style="text-align:center;margin-top:10px">Note une série de 12 reps ou moins pour lancer le calcul.</p>`:''}
-  ${g.type==='poids'&&g.act!=null&&g.cible>g.act?`<p class="mut" style="text-align:center;margin-top:8px;text-wrap:balance"><small>À ${V(r1)} – ${V(r2)} kg par mois, arrivée entre ${q(g.rest/r2)} et ${q(g.rest/r1)}.</small></p>`:''}
-  ${B.map((x,i)=>i===butI?'':`<button class="but" data-a="but" data-i="${i}"><span>${E(x.nom)} : ${V(x.cible)}&nbsp;${x.u}</span><em>${x.act==null?'à mesurer':pct(x.pc)+' %'}</em><span class="jau"><s class="ko" style="width:${x.pc||0}%"></s></span></button>`).join('')}</section>
-  <section><h2>Moyennes de la semaine</h2>${scoreSemHtml(l)}<div class="tuiles" style="margin-top:10px">${tuile('kcal','Calories','kcal',0)}${tuile('prot','Protéines','g',0)}${tuile('gluc','Glucides','g',0)}${tuile('lip','Lipides','g',0)}${tuile('pas','Pas','',0)}${tuile('sommeil','Sommeil','h',1)}${tuile('eau','Eau','L',1)}${tuileS(l,w,c)}</div></section>`;
+  const B=buts().map(but);butI=Math.min(butI,B.length-1);const g=B[butI],R=2*Math.PI*122,n=g.pc==null?0:g.pc>=100?100:g.pc>0?Math.max(1,Math.floor(g.pc)):0,tr=R/100;
+  const l=lundi(auj()),w=semaine(l),c=obj().seancesSem||4,x=scoreSem(l),y=scoreSem(plus(l,-7)),nv=x?nivS({q:x.n}):0,d=x&&y?x.n-y.n:null;
+  return`<div class="une"><div class="anneau"><svg viewBox="0 0 268 268" role="img" aria-label="${pct(g.pc)} % de l'objectif"><circle cx="134" cy="134" r="122" fill="none" stroke="#33363d" stroke-width="18" stroke-dasharray="3 ${tr-3}" transform="rotate(-90 134 134)"/>${n?`<circle cx="134" cy="134" r="122" fill="none" stroke="var(--red)" stroke-width="18" stroke-dasharray="${`3 ${tr-3} `.repeat(n-1)}3 ${R}" transform="rotate(-90 134 134)"/>`:''}</svg><b>${pct(g.pc)}<i> %</i></b></div>
+   <div><small>${E(g.nom)}</small><p class="gd">${g.act==null?'–':F(g.act,1)} <small>/ ${V(g.cible)} ${g.u}</small></p><small>${g.act==null?(g.type==='exo'?'note une série de 12 reps ou moins':'à mesurer'):g.pc>=100?'objectif atteint':`encore ${F(g.rest,1)} ${g.u}`}</small>
+   ${B.map((o,i)=>i===butI?'':`<button class="but" data-a="but" data-i="${i}"><span>${E(o.nom)}</span><em>${o.act==null?'à mesurer':pct(o.pc)+' %'}</em><span class="fil"><s style="background:var(--red);width:${o.pc||0}%"></s></span></button>`).join('')}</div></div>
+  <div class="tet"><h2>Semaine</h2><span>${x?['','Semaine parfaite, continue !','Très bonne semaine','Semaine moyenne','Semaine hors cadre'][nv]:''} <b style="color:${COUL[nv]}">${x?x.n:'–'}</b>/100</span></div>
+  ${ligne('kcal','Calories','',0)}${ligne('prot','Protéines','g',0)}${ligne('gluc','Glucides','g',0)}${ligne('lip','Lipides','g',0)}${ligne('pas','Pas','',0)}${ligne('eau','Eau','L',1)}${ligne('sommeil','Sommeil','h',1)}${ligneS(l,w,c)}
+  <p class="pie">Zone grise : la fourchette à viser. ${!x?"Le score arrive après ta première journée terminée.":x.leviers.length?`Pour monter : ${x.leviers.join(' et ')}.`:'Rien à corriger.'}${d==null?'':` ${d?`${d>0?'+'+d:'−'+-d} point${Math.abs(d)>1?'s':''} par rapport à`:'Pareil que'} la semaine passée.`}</p>`;
 }
 const vAccueil=()=>accHtml();
 const tete=()=>{if(vue()==='accueil'&&pret)$('vue').innerHTML=accHtml()};
@@ -463,7 +483,7 @@ function vProgres(){
   const o=obj(),deb=lundi(o.debut||Object.keys(S.jours).sort()[0]||auj()),W=[];
   for(let l=lundi(auj());l>=deb&&W.length<26;l=plus(l,-7))W.push(semaine(l));
   const X={};for(const[,s]of seancesTri())for(const x of s.exos){const b=Math.max(0,...x.sets.map(rm)),ok=x.sets.filter(t=>t.ok);if(ok.length)(X[x.nom]??=[]).push({d:s.date,b,ok})}
-  return`<section id="clous">${clousHtml()}</section><section><div class="row sp"><h2>Poids</h2><select id="plage" style="width:auto" aria-label="Période">${[['30','30 jours'],['90','90 jours'],['9999','Tout']].map(([v,t])=>`<option value="${v}" ${v===plage?'selected':''}>${t}</option>`).join('')}</select></div><svg id="graph" role="img" aria-label="Courbe du poids"></svg></section>
+  return`<section id="clous">${clousHtml()}</section><section><div class="row sp"><h2>Poids</h2><select id="plage" style="width:auto" aria-label="Période">${[['30','30 jours'],['90','90 jours'],['9999','Tout']].map(([v,t])=>`<option value="${v}" ${v===plage?'selected':''}>${t}</option>`).join('')}</select></div><svg id="graph" role="img" aria-label="Courbe du poids"></svg><p class="mut"><small>${arrivee()}</small></p></section>
   <section id="bilan"><h2>Bilan de la semaine</h2><p class="avis">${E(avis())}</p><textarea id="bil" readonly aria-label="Bilan à copier" style="margin-top:12px">${E(bilan())}</textarea><button class="go" data-a="copier" style="margin-top:10px">Copier pour Claude</button></section>
   <section><h2>Volume par muscle</h2><p class="mut" style="margin-bottom:10px">Séries faites cette semaine sur les séries prévues. Un muscle qui aide compte pour une demi-série.</p>${volume(lundi(auj())).map(v=>`<div class="vol"><span>${v.g}</span><i><b style="width:${v.p?Math.min(100,v.n/v.p*100):100}%"></b></i><span>${V(v.n)} / ${V(v.p)}</span></div>`).join('')}</section>
   <section>${calHtml()}</section>
@@ -531,7 +551,7 @@ async function phAjoute(f){
 }
 
 function graph(){
-  const g=$('graph');if(!g)return;const w=g.clientWidth,h=290,t=auj();if(!w)return;
+  const g=$('graph');if(!g)return;const w=g.clientWidth,h=200,t=auj();if(!w)return;
   const all=Object.keys(S.jours).filter(k=>S.jours[k].poids!=null).sort();
   if(!all.length){g.innerHTML='<text x="0" y="40">Aucune pesée pour le moment.</text>';return}
   let a=plus(t,-plage);if(a<all[0])a=all[0];if(ecart(a,t)<13)a=plus(t,-13);
