@@ -381,8 +381,8 @@ const tete=()=>{if(vue()==='accueil'&&pret)$('vue').innerHTML=accHtml()};
 /* --- vue Jour --- */
 const CH=[['poids','Poids à jeun','kg'],['kcal','Calories','kcal'],['prot','Protéines','g'],['gluc','Glucides','g'],['lip','Lipides','g'],['eau','Eau','L'],['pas','Pas',''],['sommeil','Sommeil','h']];
 function jauge(k,v){
-  const c=cib(k);if(!c)return'';const[a,b]=c,p=point(k);
-  let s='Cible '+lab(k).replace(' min',' minimum');if(v!=null)s=v<a?`Encore ${f1(Math.round(((p??a)-v)*10)/10)} pour la cible`:b&&v>b?`Au-dessus de ${f1(p??b)}`:'Dans la cible';
+  const c=cib(k),q0=repere(k);if(!c)return q0?`<i><b style="width:${Math.min(100,(v||0)/q0*100)}%;background:${v==null||v<q0*.85?'var(--ink)':COUL[niveau(k,v)]}"></b></i>${v==null?'Cible ≈ '+F(q0):v<q0*.85?`Encore ${F(q0-v)}`:niveau(k,v)===1?'Dans la cible':'Au-dessus de '+F(q0)}`:'';const[a,b]=c,p=point(k);
+  let s='Cible '+lab(k).replace(' min',' minimum');if(v!=null)s=v<a?`Encore ${f1(Math.round(((p??a)-v)*10)/10)}`:b&&v>b?`Au-dessus de ${f1(p??b)}`:'Dans la cible';
   return`<i><b style="width:${Math.min(100,(v||0)/a*100)}%;background:${v==null||v<a*.98?'var(--ink)':COUL[niveau(k,v)]}"></b></i>${s}`;
 }
 const estim=j=>j.prot!=null&&j.gluc!=null&&j.lip!=null?Math.round(j.prot*4+j.gluc*4+j.lip*9):null;
@@ -394,36 +394,14 @@ function semHtml(){
   <p>${E(phrase(l))}</p><p><button class="lk" style="padding-left:0" data-a="versg" data-l="${l}">Voir le graphique de la semaine</button></p>`;
 }
 
-const MAC=['kcal','prot','gluc','lip'],favoris=()=>S.config.repas?.liste||[];
+const MAC=['kcal','prot','gluc','lip'];
 const champ=(j,k)=>{const[,n,u]=CH.find(c=>c[0]===k);return`<div><label for="c-${k}">${n}${u?` <span class="mut">(${u})</span>`:''}</label><input id="c-${k}" data-c="${k}" inputmode="decimal" autocomplete="off" value="${E(V(j[k]))}" ${k==='kcal'&&estim(j)?`placeholder="≈ ${estim(j)}"`:''}><div class="m" id="m-${k}">${jauge(k,j[k])}</div></div>`};
-const macTxt=x=>[x.kcal!=null&&F(x.kcal)+' kcal',x.prot!=null&&F(x.prot)+' g prot.'].filter(Boolean).join(', ');
 function vJour(){
-  const j=S.jours[jour]||{},R=j.repas||[],h=S.jours[plus(jour,-1)]?.repas,w=new Date().getDay();
+  const j=S.jours[jour]||{},w=new Date().getDay();
   return`<section id="score">${scoreHtml(jour)}</section><section id="sem">${semHtml()}</section>
   ${jour===auj()&&w<2?`<section><div class="avis row sp"><span>C'est le moment du bilan de la semaine.</span><button data-a="bilan">Voir mon bilan</button></div></section>`:''}
-  <section><h2>${E(dt(jour)[0].toUpperCase()+dt(jour).slice(1))}</h2><div class="champs">${champ(j,'poids')}</div></section>
-  <section><h2>Repas</h2>${favoris().length?`<div class="puces">${favoris().map((x,i)=>`<button data-a="mange" data-i="${i}">${E(x.nom)}<br><small>${macTxt(x)}</small></button>`).join('')}</div>`:'<p class="mut">Crée ton premier repas ci-dessous. Ensuite, un seul geste suffira pour le noter.</p>'}
-   ${h?.length&&!R.length?`<p style="margin-top:10px"><button data-a="hier">Reprendre les repas de la veille</button></p>`:''}
-   ${R.length?`<div class="total">${MAC.map(k=>`<div><b>${F(j[k])}</b><small>${CH.find(c=>c[0]===k)[1]}</small></div>`).join('')}</div><div class="total" style="grid-template-columns:1fr 1fr">${['kcal','prot'].map(k=>`<div class="m">${jauge(k,j[k])} ${k==='kcal'?'(kcal)':'(protéines)'}</div>`).join('')}</div>
-    ${R.map((x,i)=>`<div class="lig"><div><b>${E(x.nom)}</b><br><small class="mut">${macTxt(x)}</small></div><button data-a="qte" data-i="${i}" aria-label="Quantité de ${E(x.nom)}">× ${V(x.q||1)}</button><button class="lk" data-a="otemange" data-i="${i}" aria-label="Retirer ${E(x.nom)}">Retirer</button></div>`).join('')}`
-   :`<div class="champs" style="margin-top:16px">${MAC.map(k=>champ(j,k)).join('')}</div>`}
-   <details data-d="repas"><summary><b>Nouveau repas</b></summary><div class="ed"><div class="w"><label for="n-nom">Nom</label><input id="n-nom" autocomplete="off" placeholder="Shake du matin"></div>
-    ${[['prot','Protéines (g)'],['gluc','Glucides (g)'],['lip','Lipides (g)']].map(([k,l])=>`<div><label for="n-${k}">${l}</label><input id="n-${k}" inputmode="decimal" autocomplete="off"></div>`).join('')}
-    <div class="w"><label for="n-kcal">Calories (vide = calculées avec les macros)</label><input id="n-kcal" inputmode="decimal" autocomplete="off"></div>
-    <label class="w row" for="n-fav"><input type="checkbox" id="n-fav" checked> Garder dans mes repas</label></div><button class="go" data-a="nrepas" style="margin-top:12px">Ajouter à la journée</button></details></section>
-  <section><h2>Récupération</h2><div class="champs">${['pas','sommeil','eau'].map(k=>champ(j,k)).join('')}<div class="w"><label for="c-notes">Notes</label><textarea id="c-notes" data-c="notes" rows="3" placeholder="Énergie, repas mal passé, écart…">${E(j.notes)}</textarea></div></div></section>`;
+  <section><h2>${E(dt(jour)[0].toUpperCase()+dt(jour).slice(1))}</h2><div class="champs">${['poids',...MAC,'pas','sommeil','eau'].map(k=>champ(j,k)).join('')}<div class="w"><label for="c-notes">Notes</label><textarea id="c-notes" data-c="notes" rows="3" placeholder="Énergie, repas mal passé, écart…">${E(j.notes)}</textarea></div></div></section>`;
 }
-function majRepas(l){
-  const j=clone(S.jours[jour]||{});for(const k of MAC)delete j[k];
-  if(l.length){j.repas=l;for(const k of MAC){const a=l.filter(x=>x[k]!=null);if(a.length)j[k]=Math.round(a.reduce((t,x)=>t+x[k]*(x.q||1),0))}}else delete j.repas;
-  sauve('jours',jour,Object.keys(j).length?j:null);rendu();
-}
-function repasJour(){
-  const j=S.jours[jour]||{};if(j.repas)return clone(j.repas);
-  const x={nom:'Déjà noté'};for(const k of MAC)if(j[k]!=null)x[k]=j[k];
-  return Object.keys(x).length>1?[x]:[];
-}
-
 /* --- muscles --- */
 const GR=['Quadriceps','Ischios','Fessiers','Mollets','Pectoraux','Dos','Épaules','Biceps','Triceps','Abdos'];
 const RX=[[/nordic|leg curl/i,1],[/rdl|soulev/i,1,2],[/hip thrust|fessier/i,2,1],[/squat|step-up|fente|presse/i,0,2],[/mollet/i,3],[/relev.s de jambe|crunch|gainage|abdo/i,9],[/pullover/i,5],[/coudes ouverts|face pull|oiseau/i,6,5],[/tirage|rowing|traction/i,5,7],[/militaire/i,6,8],[/lat.rale/i,6],[/barre au front|triceps/i,8],[/curl/i,7],[/d.velopp|dips|pompe|.cart/i,4,8]];
@@ -583,7 +561,6 @@ function vProgramme(){
    <div class="w">${ch(`p-${i}-${k}-note`,'Note',x.note||'',`data-p="note" data-i="${i}" data-k="${k}"`)}</div></div>
    <div class="row" style="margin-top:8px"><button data-a="haut" data-i="${i}" data-k="${k}">Monter</button><button data-a="bas" data-i="${i}" data-k="${k}">Descendre</button><button class="lk" data-a="pdel" data-i="${i}" data-k="${k}">Retirer</button></div></details>`).join('')}
    <button class="lk" data-a="padd" data-i="${i}">Ajouter un exercice</button></section>`).join('')}
-  <section><h2>Mes repas</h2>${favoris().map((x,i)=>`<details data-d="f${i}"><summary>${E(x.nom)}<span class="r">${F(x.kcal)} kcal</span></summary><div class="ed" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="w">${ch(`f-${i}-nom`,'Nom',x.nom,`data-f="nom" data-i="${i}"`)}</div>${MAC.map(k=>ch(`f-${i}-${k}`,CH.find(c=>c[0]===k)[1],V(x[k]),`data-f="${k}" data-i="${i}" inputmode="decimal"`)).join('')}</div><button class="lk" data-a="fdel" data-i="${i}">Supprimer ce repas</button></details>`).join('')||'<p class="mut">Tes repas créés dans Jour apparaîtront ici.</p>'}</section>
   <section><h2>Cibles de la semaine</h2><p class="mut" style="margin-bottom:12px">Pour viser un chiffre précis, mets-le en min et en max. Glucides vides : l'appli met le reste des calories.</p><div class="ed">
    ${ch('o-sem','Séances / sem.',V(o.seancesSem||4),'data-o="seancesSem"')}${ch('e-gluc','Glucides (g)',V(o.reperes?.gluc),`data-e="gluc" inputmode="decimal" placeholder="auto : ${repere('gluc')??'–'}"`)}${ch('e-lip','Lipides (g)',V(repere('lip')),'data-e="lip" inputmode="decimal"')}
    ${[['kcal','Calories'],['prot','Protéines (g)'],['pas','Pas'],['eau','Eau (L)'],['sommeil','Sommeil (h)']].map(([k,l])=>`<div class="w ed" style="grid-template-columns:repeat(2,minmax(0,1fr))">${ch('t-'+k+'0',l+' min',V(c[k]?.[0]),`data-t="${k}" data-n="0" inputmode="decimal"`)}${ch('t-'+k+'1',l+' max',V(c[k]?.[1]),`data-t="${k}" data-n="1" inputmode="decimal"`)}</div>`).join('')}</div></section>
@@ -610,7 +587,7 @@ $('vue').addEventListener('focusout',()=>setTimeout(()=>{if(attente&&!enSaisie()
 
 /* --- saisies --- */
 function majJour(k,val){
-  const j=clone(S.jours[jour]||{});if(val===null||val==='')delete j[k];else j[k]=val;
+  const j=clone(S.jours[jour]||{});if(val===null||val==='')delete j[k];else j[k]=val;if(MAC.includes(k))delete j.repas;
   sauve('jours',jour,Object.keys(j).length?j:null);
   if($('m-'+k))$('m-'+k).innerHTML=jauge(k,j[k]);
   const e=estim(j);if($('c-kcal'))$('c-kcal').placeholder=e?'≈ '+e:'';$('sem').innerHTML=semHtml();$('score').innerHTML=scoreHtml(jour);tete();
@@ -627,7 +604,6 @@ $('vue').addEventListener('change',e=>{
   if(t.id==='plage'){plage=t.value;graph()}
   else if(t.id==='ph-f'){if(t.files[0])phAjoute(t.files[0])}
   else if(t.id==='ph-a'||t.id==='ph-b'){if(t.id==='ph-a')phA=t.value;else phB=t.value;phMaj()}
-  else if(d.f){const l=clone(favoris()),x=l[d.i];if(d.f==='nom'){if(!t.value.trim()){t.value=x.nom;return}x.nom=t.value.trim()}else{const n=N(t.value);if(n==null)delete x[d.f];else x[d.f]=n}sauve('config','repas',{liste:l})}
   else if(d.p){const p=clone(prog()),x=p.seances[d.i].exos[d.k];const n=/series|repos/.test(d.p)?Math.round(N(t.value)||0):t.value.trim();if(!n&&!/note|muscle/.test(d.p)){t.value=x[d.p];return}x[d.p]=d.p==='series'?Math.min(12,n):n;sauve('config','programme',p)}
   else if(d.o){const o=clone(obj());const n=N(t.value);if(!n){t.value=V(o[d.o]);return}o[d.o]=n;sauve('config','objectif',o)}
   else if(d.e){const o=clone(obj());o.reperes={...o.reperes,[d.e]:N(t.value)};sauve('config','objectif',o);if($('e-gluc'))$('e-gluc').placeholder='auto : '+(repere('gluc')??'–')}
@@ -690,17 +666,6 @@ const A={
     if(faits.length){x.sets=faits;s.exos.splice(++exoI,0,n)}else s.exos[exoI]=n;
     const id=ouverte;setK=null;sauveS(id,s,1);fermeDet();rendu();scrollTo(0,0);toast('Exercice remplacé pour cette séance.',()=>sauveS(id,v,1));
   },
-  mange(d){const l=repasJour();l.push({...favoris()[d.i],q:1});const v=S.jours[jour],k=jour;majRepas(l);toast(`${favoris()[d.i].nom} ajouté.`,()=>sauve('jours',k,v||null,1))},
-  hier(){majRepas([...repasJour(),...clone(S.jours[plus(jour,-1)].repas)])},
-  qte(d){const l=repasJour(),Q=[1,1.5,2,.5];l[d.i].q=Q[(Q.indexOf(l[d.i].q||1)+1)%4];majRepas(l)},
-  otemange(d){const v=S.jours[jour],k=jour,l=repasJour();l.splice(d.i,1);majRepas(l);toast('Repas retiré.',()=>sauve('jours',k,v,1))},
-  nrepas(){
-    const x={nom:$('n-nom').value.trim()||'Repas'};for(const k of MAC){const n=N($('n-'+k).value);if(n!=null)x[k]=n}
-    if(x.kcal==null){if(x.prot==null&&x.gluc==null&&x.lip==null){toast('Indique au moins les calories ou les macros.');return}x.kcal=Math.round((x.prot||0)*4+(x.gluc||0)*4+(x.lip||0)*9)}
-    if($('n-fav').checked)sauve('config','repas',{liste:[...clone(favoris()),x]});
-    const l=repasJour();l.push({...x,q:1});fermeDet();majRepas(l);
-  },
-  fdel(d){const v=clone(favoris()),l=clone(v);l.splice(d.i,1);sauve('config','repas',{liste:l},1);fermeDet();rendu();toast('Repas supprimé de ta liste.',()=>sauve('config','repas',{liste:v},1))},
   bilan(){location.hash='progres';setTimeout(()=>$('bilan')?.scrollIntoView(),80)},
   async copier(){try{await navigator.clipboard.writeText($('bil').value);toast('Bilan copié. Colle-le dans ta conversation avec Claude.')}catch{$('bil').select();toast('Sélectionné : copie-le avec le menu du téléphone.')}},
   but(d){butI=+d.i;tete()},
