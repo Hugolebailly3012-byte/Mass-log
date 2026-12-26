@@ -1,4 +1,4 @@
-const V='muscu-11',F=['./','index.html','base.js','config.js','manifest.json','icone-192.png'];
+const V='muscu-12',F=['./','index.html','base.js','config.js','manifest.json','icone-192.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('muscu-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
