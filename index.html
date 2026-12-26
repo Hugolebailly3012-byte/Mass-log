@@ -62,7 +62,7 @@ body[data-s] #repos{bottom:calc(61px + env(safe-area-inset-bottom))}#repos[data-
 #toast button{background:none;color:inherit;border-color:currentColor}
 [hidden]{display:none!important}
 </style>
-<nav aria-label="Sections"><div><a href="#accueil">Accueil</a><a href="#jour">Jour</a><a href="#seance">Séance</a><a href="#progres">Progrès</a><a href="#corps">Corps</a></div></nav>
+<nav aria-label="Sections"><div><a href="#accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5"/><circle cx="12" cy="12" r="2.5"/></svg>Accueil</a><a href="#jour"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></svg>Jour</a><a href="#seance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 12h7M8.5 6.5v11M15.5 6.5v11M5 9v6M19 9v6M2.5 12H5M19 12h2.5"/></svg>Séance</a><a href="#progres"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v13a3 3 0 0 0 3 3h13M8 15l3.5-4 3 2.5L20 8"/></svg>Progrès</a><a href="#corps"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="2.5"/><path d="M5.5 10.5h13M12 10.5V15M12 15l-3 6M12 15l3 6"/></svg>Corps</a></div></nav>
 <div id="repos" hidden><div class="in"><span class="n" id="rt"></span><span id="rl" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Repos</span><button data-a="plus15">+15 s</button><button data-a="stop">Passer</button></div></div>
 <div id="toast" hidden role="status"><span></span><button data-a="undo">Annuler</button></div>
 
@@ -127,8 +127,6 @@ input[type=checkbox]{width:24px;min-height:24px;accent-color:var(--blue)}
 <style>#porte{position:fixed;inset:0;z-index:9;background:var(--bg);color:var(--ink);display:grid;place-content:center;padding:20px}#porte div{display:grid;gap:14px;width:min(340px,88vw)}#porte h2{font-size:44px;margin:0 0 14px}#porte input{background:var(--soft)}#porte button{background:var(--red);color:#0c0d10;border:0}#p-msg{min-height:48px;margin-top:14px;max-width:340px}</style>
 <form id="porte" hidden><h2>Journal muscu</h2><div id="p-form"><label for="p-mail">Email</label><input id="p-mail" type="email" autocomplete="username" required><label for="p-mdp">Mot de passe</label><input id="p-mdp" type="password" autocomplete="current-password" required><button>Se connecter</button></div><p id="p-msg" role="status"></p></form>
 <style>
-/* densité fine */
-.pied button,.pied .go{min-height:44px;height:44px;font-size:15px}
 /* barre d'état du téléphone : rien ne passe dessous, même en défilant */
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--bg);z-index:6}body[data-s] main{padding-top:calc(8px + env(safe-area-inset-top))}
 body{padding-bottom:84px}body[data-s]{padding-bottom:150px}.fl+button{margin-bottom:8px}
@@ -155,6 +153,19 @@ main h2,main section>h2,main section>.row>h2,.fl h2{font-size:15px;font-weight:6
 .vol{padding:3px 0;font-size:13px;grid-template-columns:84px minmax(0,1fr) 62px}.vol i{height:6px}.cal button{min-height:40px;font-size:13px}.cal button b{font-size:12px}table{font-size:13px}th,td{padding:7px 4px}th{font-size:12px}
 .choix{gap:8px}.choix button{padding:11px 14px}.choix b{font-size:17px}.choix span,.choix em{font-size:13px}#bil{min-height:180px;font-size:16px}
 .seance .cadre h2{font-size:20px}.trio{margin-top:10px}.trio div{padding:7px 6px;border-radius:10px}.trio b{font-size:17px}.duel b{font-size:19px}.ser{font-size:17px}.pas input{font-size:34px}
+/* barre du bas : même place et même hauteur partout, séance comprise */
+:root{--bb:max(10px,calc(env(safe-area-inset-bottom) - 8px))}
+html{min-height:calc(100% + env(safe-area-inset-top))}
+body{padding-bottom:calc(var(--bb) + 84px)}body[data-s]{padding-bottom:calc(var(--bb) + 150px)}
+nav,.pied{position:fixed;inset:auto 0 0;padding:14px 12px var(--bb);border:0;background:linear-gradient(transparent,var(--bg) 40%);display:block;pointer-events:none}
+nav div,.pied>div{pointer-events:auto;height:60px;max-width:520px;margin:auto;background:var(--carte);border:1px solid var(--line);border-radius:20px;padding:5px;display:grid;gap:3px}
+nav div{grid-template-columns:repeat(5,minmax(0,1fr))}.pied>div{grid-template-columns:1fr 2fr}
+nav a{min-height:0;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:15px;font-size:11px;line-height:1;font-weight:500;color:var(--mut)}
+nav a{position:relative}nav a+a::before{content:"";position:absolute;left:-2px;top:14px;width:1px;height:20px;background:var(--line)}nav a[aria-current]::before,nav a[aria-current]+a::before{display:none}
+nav a[aria-current]{background:var(--line);color:var(--ink);font-weight:600}nav a[aria-current] svg{stroke:var(--red)}
+nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pied button,.pied .go{height:48px;min-height:0;border-radius:15px;border-color:transparent;background:none;font-size:15px}.pied button:last-child{background:var(--line)}.pied .go:last-child{background:var(--red)}
+#repos,body[data-s] #repos{inset:auto 12px calc(var(--bb) + 68px);max-width:520px;margin:auto;border-radius:20px;overflow:hidden}#repos .in{padding:6px 14px}#repos .n{font-size:30px}
 </style>
 <main class="in" id="vue"><p class="mut">Ouverture de ton journal…</p></main>
 <p class="in"><button class="lk" id="sortie" hidden>Se déconnecter</button></p>
@@ -440,7 +451,7 @@ function vSeance(){
    ${s.exos.map((x,i)=>`<div class="lig"><div>${E(x.nom)}</div><b>${x.sets.filter(t=>t.ok).length} / ${x.sets.length}</b><button data-a="exo" data-i="${i}">Voir</button></div>`).join('')}</div>
    <div class="cadre"><label for="x-new"><b>Ajouter un exercice</b></label><div class="row" style="flex-wrap:nowrap"><input id="x-new" list="xl" placeholder="Nom" autocomplete="off"><button data-a="xadd">Ajouter</button></div><datalist id="xl">${[...new Set([...prog().seances.flatMap(p=>p.exos.map(x=>x.nom)),...Object.values(ALT).flat()])].map(n=>`<option value="${E(n)}">`).join('')}</datalist></div>
    <div class="cadre"><label for="s-note"><b>Note de séance</b></label><textarea id="s-note" rows="2">${E(s.note)}</textarea></div><button class="lk" data-a="suppr" data-id="${E(ouverte)}">Supprimer cette séance</button></div>
-   <div class="pied"><button data-a="exo" data-i="${n-1}">Retour</button><button class="go" data-a="finir">${s.fin?'Fermer':'Terminer la séance'}</button></div>`;
+   <div class="pied"><div><button data-a="exo" data-i="${n-1}">Retour</button><button class="go" data-a="finir">${s.fin?'Fermer':'Terminer la séance'}</button></div></div>`;
   const i=exoI,x=s.exos[i],c=conseil(x,s.sid,ouverte),libre=x.sets.findIndex(t=>!t.ok);if(setK>=x.sets.length)setK=null;
   const k=setK??libre,t=x.sets[k],m=muscles(x)[0],pris=s.exos.map(x=>x.nom),alt=[...new Set([...prog().seances.flatMap(p=>p.exos).filter(y=>muscles(y)[0]===m).map(y=>y.nom),...(ALT[m]||[])])].filter(y=>!pris.includes(y));
   return haut+`<div class="cadre"><h2>${E(x.nom)}</h2><div class="trio"><div><small>Séries</small><b>${E(x.series)}</b></div><div><small>Reps</small><b>${E(String(x.reps).replace(/\s*\/.*/,''))}</b>${/\//.test(x.reps)?`<small>${E(String(x.reps).replace(/^[^/]*\/\s*/,'par '))}</small>`:''}</div><div><small>Repos</small><b>${x.repos?`${Math.floor(x.repos/60)}:${String(x.repos%60).padStart(2,'0')}`:'–'}</b></div></div></div>
@@ -452,7 +463,7 @@ function vSeance(){
   <div class="row"><button class="lk" data-a="serie" data-i="${i}">Ajouter une série</button>${x.sets.length>1&&!x.sets[x.sets.length-1].ok?`<button class="lk" data-a="moins" data-i="${i}">Retirer la dernière</button>`:''}</div></div>
   ${x.note?`<div class="cadre"><h3>Conseil d'exécution</h3><p class="mut">${E(x.note)}</p></div>`:''}
   <details class="cadre" data-d="rempl"><summary><b>Remplacer cet exercice</b></summary><div class="puces">${alt.map(y=>`<button data-a="rempl" data-nom="${E(y)}">${E(y)}</button>`).join('')}</div><div class="row" style="flex-wrap:nowrap;margin-top:10px"><input id="x-rem" placeholder="Autre exercice" aria-label="Autre exercice" autocomplete="off"><button data-a="rempl">Remplacer</button></div></details></div>
-  <div class="pied">${i?`<button data-a="exo" data-i="${i-1}">Précédent</button>`:'<button data-a="exo" data-i="'+n+'">Fin</button>'}<button class="${libre<0?'go':''}" data-a="exo" data-i="${i+1}">${i<n-1?'Suivant':'Terminer'}</button></div>`;
+  <div class="pied"><div>${i?`<button data-a="exo" data-i="${i-1}">Précédent</button>`:'<button data-a="exo" data-i="'+n+'">Fin</button>'}<button class="${libre<0?'go':''}" data-a="exo" data-i="${i+1}">${i<n-1?'Suivant':'Terminer'}</button></div></div>`;
 }
 function histo(){
   const l=seancesTri();
