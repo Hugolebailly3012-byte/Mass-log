@@ -90,7 +90,8 @@ const photos={
   ajoute:(n,b)=>sto(`/photos/${ses.uid}/${n}`,{method:'POST',body:b,headers:{'Content-Type':'image/jpeg','x-upsert':'true'}}),
   ote:n=>sto(`/photos/${ses.uid}/${n}`,{method:'DELETE'})
 };
-window.claude={use:async n=>n==='photos'?photos:n==='db'?(await attend,db):n==='downloads'?downloads:null};
+const compte={async mdp(p){const t=await jeton(),r=await req('/auth/v1/user',{method:'PUT',headers:{Authorization:'Bearer '+t},body:JSON.stringify({password:p})});if(!r.ok)throw new Error('refus')}};
+window.claude={use:async n=>n==='compte'?compte:n==='photos'?photos:n==='db'?(await attend,db):n==='downloads'?downloads:null};
 if(!URL_||!CLE){$('porte').hidden=false;$('p-form').hidden=true;$('p-msg').textContent='Il reste à remplir config.js avec l\'adresse et la clé publique Supabase.'}
 else if(ses)demarre();else connexion();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

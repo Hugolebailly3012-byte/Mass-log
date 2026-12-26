@@ -153,6 +153,7 @@ main h2,main section>h2,main section>.row>h2,.fl h2{font-size:15px;font-weight:6
 .vol{padding:3px 0;font-size:13px;grid-template-columns:84px minmax(0,1fr) 62px}.vol i{height:6px}.cal button{min-height:40px;font-size:13px}.cal button b{font-size:12px}table{font-size:13px}th,td{padding:7px 4px}th{font-size:12px}
 .choix{gap:8px}.choix button{padding:11px 14px}.choix b{font-size:17px}.choix span,.choix em{font-size:13px}#bil{min-height:180px;font-size:16px}
 .seance .cadre h2{font-size:20px}.trio{margin-top:10px}.trio div{padding:7px 6px;border-radius:10px}.trio b{font-size:17px}.duel b{font-size:19px}.ser{font-size:17px}.pas input{font-size:34px}
+button:disabled{opacity:.35}.debut .cadre h2{font-size:18px}.pts i{flex:1;height:4px;border-radius:2px;background:var(--line)}.pts i.ok{background:var(--red)}.debut .pts{margin:6px 0 16px}.gl{font-size:17px;font-weight:600;padding:8px 0}.tits{border:0}.tits summary b{font-size:16px}
 /* barre du bas : même place et même hauteur partout, séance comprise */
 :root{--bb:max(10px,calc(env(safe-area-inset-bottom) - 8px))}
 html{min-height:calc(100% + env(safe-area-inset-top))}
@@ -188,7 +189,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 
 const S={jours:{},seances:{},config:{}},vu={};
 let db=null,dl=null,photos=null,pret=false,jour=null,ouverte=null,undo=null,plage='30',attente=false;
-const obj=()=>S.config.objectif||{cible:92,depart:65,paliers:[92]};
+const obj=()=>S.config.objectif||{};
 const prog=()=>S.config.programme||{seances:[]};
 
 /* --- enregistrement : une écriture à la fois par document --- */
@@ -249,9 +250,9 @@ const cib=k=>{const p=point(k);return p!=null?[p*.96,p*1.04]:brut(k)};
 const lab=k=>{const c=brut(k),p=point(k);return p!=null?f1(p):c?.[0]==null?'':c[1]?`${f1(c[0])} – ${f1(c[1])}`:`${f1(c[0])} min`};
 /* glucides : vide = le reste des calories une fois les protéines et les lipides comptés */
 function repere(k){
-  const v=obj().reperes?.[k];if(v!=null)return v;if(k==='lip')return 70;if(k!=='gluc')return null;
+  const v=obj().reperes?.[k];if(v!=null)return v;if(k==='lip')return obj().cible!=null?70:null;if(k!=='gluc')return null;
   const c=brut('kcal'),p=brut('prot');if(c?.[0]==null||p?.[0]==null)return null;
-  return Math.max(0,Math.round(((c[1]?(c[0]+c[1])/2:c[0])-p[0]*4-repere('lip')*9)/40)*10);
+  return Math.max(0,Math.round(((c[1]?(c[0]+c[1])/2:c[0])-p[0]*4-(repere('lip')||0)*9)/40)*10);
 }
 /* 1 dans la cible, 2 tout près (10 %), 3 à côté (25 %), 4 loin. Glucides et lipides : 15 % de marge en plus. */
 function niveau(k,m){
@@ -341,12 +342,13 @@ function clous(){
   }
 }
 function avis(){
-  const o=obj();if(!o.debut)return'';
+  const o=obj();if(!o.debut)return'';if(o.but==='exo')return'Ton objectif est une performance : garde un poids à peu près stable et fais monter tes charges.';
   const n=Math.floor(ecart(lundi(o.debut),auj())/7)+1;
   if(n<3)return`Semaine ${n} : c'est la base. Le poids bouge avec l'eau et le glycogène, on ne touche à rien avant la semaine 3.`;
   const l=lundi(auj()),a=semaine(plus(l,-7)),b=semaine(plus(l,-14)),c=semaine(plus(l,-21));
   if(a.n<3||b.n<3)return'Il faut au moins 3 pesées par semaine, deux semaines de suite, pour décider d\'un ajustement.';
   const d=a.poids-b.poids,t=(d>=0?'+':'')+F(d,1)+' kg la semaine dernière. ';
+  if(o.but==='perte')return t+(d<-a.poids*.01?'La perte est trop rapide : ajoute 100 à 150 kcal par jour pour garder ton muscle.':d>-.1&&n>4&&c.n>=3&&b.poids-c.poids>-.1?'Deux semaines sans baisse : retire 100 kcal par jour, ou ajoute des pas.':'Ne change rien, laisse le temps agir.');
   if(d<.1)return t+'La moyenne ne monte pas : ajoute 100 à 150 kcal par jour.';
   if(n>4&&c.n>=3&&d>.5&&b.poids-c.poids>.5)return t+'Deux semaines de suite au-dessus du rythme prévu : tu peux retirer 100 kcal par jour.';
   return t+'La moyenne monte : ne change rien.';
@@ -354,7 +356,7 @@ function avis(){
 
 /* --- objectifs --- */
 const TB={poids:'Poids de corps',exo:'Charge sur un exercice',mens:'Mensuration'};
-const buts=()=>{const o=obj();return o.buts?.length?o.buts:[{type:'poids',depart:o.depart,cible:o.cible,paliers:o.paliers},{type:'exo',cle:'Développé couché barre',depart:null,cible:160}]};
+const buts=()=>{const o=obj();return o.buts?.length?o.buts:o.cible==null?[]:[{type:'poids',depart:o.depart,cible:o.cible,paliers:o.paliers},{type:'exo',cle:'Développé couché barre',depart:null,cible:160}]};
 function but(b){
   let nom='Poids de corps',act=null,dep=b.depart??null,u='kg',note='';
   if(b.type==='poids'){const a=actuel();act=a?.m??null;dep??=Object.keys(S.jours).sort().map(k=>S.jours[k].poids).find(x=>x!=null)??null;note='moyenne 7 jours'}
@@ -375,7 +377,7 @@ function ligneS(l,w,c){
   return`<button class="lgn" data-a="versg" data-l="${l}"><span>Séances</span><span class="fil seg">${Array.from({length:Math.max(c,w.s)},(_,i)=>`<i style="${i<w.s?'background:'+co:''}"></i>`).join('')}</span><b>${w.s}</b><small>${c}</small></button>`;
 }
 function arrivee(){
-  const g=buts().map(but).find(b=>b.type==='poids');if(!g||g.act==null||g.cible<=g.act)return'';
+  const g=buts().map(but).find(b=>b.type==='poids');if(!g||g.act==null||g.pc>=100||g.cible===g.act)return'';
   const[r1,r2]=obj().rythme||[1,1.5],q=n=>{const x=new Date();x.setDate(x.getDate()+n*30.44);return x.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})};
   return`À ${V(r1)} – ${V(r2)} kg par mois, ${V(g.cible)} kg entre ${q(g.rest/r2)} et ${q(g.rest/r1)}.`;
 }
@@ -390,7 +392,7 @@ function accHtml(){
   <p class="pie">Zone grise : la fourchette à viser. ${!x?"Le score arrive après ta première journée terminée.":x.leviers.length?`Pour monter : ${x.leviers.join(' et ')}.`:'Rien à corriger.'}${d==null?'':` ${d?`${d>0?'+'+d:'−'+-d} point${Math.abs(d)>1?'s':''} par rapport à`:'Pareil que'} la semaine passée.`}</p>`;
 }
 const vAccueil=()=>accHtml();
-const tete=()=>{if(vue()==='accueil'&&pret)$('vue').innerHTML=accHtml()};
+const tete=()=>{if(vue()==='accueil'&&pret&&S.config.objectif)$('vue').innerHTML=accHtml()};
 
 /* --- vue Jour --- */
 const CH=[['poids','Poids à jeun','kg'],['kcal','Calories','kcal'],['prot','Protéines','g'],['gluc','Glucides','g'],['lip','Lipides','g'],['eau','Eau','L'],['pas','Pas',''],['sommeil','Sommeil','h']];
@@ -568,24 +570,97 @@ function vProgramme(){
    ${ch(`b-${i}-depart`,`Départ (${g.u}, vide = 1re mesure)`,V(b.depart),`data-b="depart" data-i="${i}" inputmode="decimal"`)}${ch(`b-${i}-cible`,`Arrivée (${g.u})`,V(b.cible),`data-b="cible" data-i="${i}" inputmode="decimal"`)}
    <div class="w">${ch(`b-${i}-paliers`,'Disques (paliers séparés par un espace, vide = automatiques)',(b.paliers||[]).map(V).join(' '),`data-b="paliers" data-i="${i}"`)}</div></div><div class="row" style="margin-top:8px">${i?`<button data-a="butun" data-i="${i}">Mettre en premier</button>`:''}${buts().length>1?`<button class="lk" data-a="butdel" data-i="${i}">Supprimer</button>`:''}</div></details>`}).join('')}<button class="lk" data-a="butadd">Ajouter un objectif</button></section>`;
   return obs+`${P.reprise&&auj()<=P.reprise.jusqu?`<section><p class="avis">Reprise des jambes jusqu'au ${dc(P.reprise.jusqu)} : ${P.reprise.series} séries par exercice sur les séances Bas, sans aller à l'échec.</p></section>`:''}
-  ${P.seances.map((p,i)=>`<section><div class="row sp"><h2>${E(p.nom)}</h2><span class="mut">${E(p.jour)}</span></div>${p.exos.map((x,k)=>`<details data-d="${i}-${k}"><summary>${E(x.nom)}<span class="r">${E(x.series)} × ${E(x.reps)}</span></summary><div class="ed">
-   <div class="w">${ch(`p-${i}-${k}-nom`,'Exercice',x.nom,`data-p="nom" data-i="${i}" data-k="${k}"`)}</div>
+  ${P.seances.map((p,i)=>`<section><details class="tits" data-d="s${i}"><summary><b>${E(p.nom)}</b><span class="r mut">${E(p.jour||'')}</span></summary><div class="ed" style="grid-template-columns:repeat(2,minmax(0,1fr))">${ch(`z-${i}-nom`,'Nom',p.nom,`data-z="nom" data-i="${i}"`)}${ch(`z-${i}-jour`,'Jour conseillé',p.jour||'',`data-z="jour" data-i="${i}"`)}</div><div class="row" style="margin-top:8px">${i?`<button data-a="shaut" data-i="${i}">Monter</button>`:''}<button class="lk" data-a="sdel" data-i="${i}">Supprimer la séance</button></div></details>${p.exos.map((x,k)=>`<details data-d="${i}-${k}"><summary>${E(x.nom)}<span class="r">${E(x.series)} × ${E(x.reps)}</span></summary><div class="ed">
+   <div class="w">${ch(`p-${i}-${k}-nom`,'Exercice',x.nom,`data-p="nom" data-i="${i}" data-k="${k}" list="lib"`)}</div>
    ${ch(`p-${i}-${k}-series`,'Séries',x.series,`data-p="series" data-i="${i}" data-k="${k}" inputmode="numeric"`)}${ch(`p-${i}-${k}-reps`,'Reps',x.reps,`data-p="reps" data-i="${i}" data-k="${k}"`)}${ch(`p-${i}-${k}-repos`,'Repos (s)',x.repos,`data-p="repos" data-i="${i}" data-k="${k}" inputmode="numeric"`)}
    <div class="w"><label for="p-${i}-${k}-muscle">Muscle (pour le volume)</label><select id="p-${i}-${k}-muscle" data-p="muscle" data-i="${i}" data-k="${k}"><option value="">Automatique${muscles({nom:x.nom})[0]?' : '+muscles({nom:x.nom})[0]:''}</option>${GR.map(g=>`<option ${g===x.muscle?'selected':''}>${g}</option>`).join('')}</select></div>
    <div class="w">${ch(`p-${i}-${k}-note`,'Note',x.note||'',`data-p="note" data-i="${i}" data-k="${k}"`)}</div></div>
    <div class="row" style="margin-top:8px"><button data-a="haut" data-i="${i}" data-k="${k}">Monter</button><button data-a="bas" data-i="${i}" data-k="${k}">Descendre</button><button class="lk" data-a="pdel" data-i="${i}" data-k="${k}">Retirer</button></div></details>`).join('')}
-   <button class="lk" data-a="padd" data-i="${i}">Ajouter un exercice</button></section>`).join('')}
+   <button class="lk" data-a="padd" data-i="${i}">Ajouter un exercice</button></section>`).join('')}${lib()}
+  <section><h2>Mes séances</h2><button data-a="sadd">Ajouter une séance</button>
+   <details data-d="mod"><summary>Repartir d'un modèle</summary><p class="mut" style="margin-bottom:8px">Remplace tout ton programme. Tes séances déjà notées sont gardées.</p><div class="choix">${Object.entries(MOD).map(([k,m])=>`<button data-a="smod" data-k="${k}"><b>${m.nom}</b><span>${m.d}</span></button>`).join('')}</div></details></section>
   <section><h2>Cibles de la semaine</h2><p class="mut" style="margin-bottom:12px">Pour viser un chiffre précis, mets-le en min et en max. Glucides vides : l'appli met le reste des calories.</p><div class="ed">
-   ${ch('o-sem','Séances / sem.',V(o.seancesSem||4),'data-o="seancesSem"')}${ch('e-gluc','Glucides (g)',V(o.reperes?.gluc),`data-e="gluc" inputmode="decimal" placeholder="auto : ${repere('gluc')??'–'}"`)}${ch('e-lip','Lipides (g)',V(repere('lip')),'data-e="lip" inputmode="decimal"')}
+   ${ch('o-sem','Séances / sem.',V(o.seancesSem||4),'data-o="seancesSem"')}${ch('e-gluc','Glucides (g)',V(o.reperes?.gluc),`data-e="gluc" inputmode="decimal" placeholder="auto : ${repere('gluc')??'–'}"`)}${ch('e-lip','Lipides (g)',V(repere('lip')),'data-e="lip" inputmode="decimal"')}${ch('h-max','Haltère max (kg)',V(o.maxHaltere),'data-h inputmode="decimal"')}
    ${[['kcal','Calories'],['prot','Protéines (g)'],['pas','Pas'],['eau','Eau (L)'],['sommeil','Sommeil (h)']].map(([k,l])=>`<div class="w ed" style="grid-template-columns:repeat(2,minmax(0,1fr))">${ch('t-'+k+'0',l+' min',V(c[k]?.[0]),`data-t="${k}" data-n="0" inputmode="decimal"`)}${ch('t-'+k+'1',l+' max',V(c[k]?.[1]),`data-t="${k}" data-n="1" inputmode="decimal"`)}</div>`).join('')}</div></section>
+  <section><h2>Mon compte</h2><details data-d="mdp"><summary>Changer mon mot de passe</summary><label for="mdp-1" class="mut">Nouveau mot de passe (8 caractères minimum)</label><input type="password" id="mdp-1" autocomplete="new-password"><button data-a="mdp" style="margin-top:8px">Enregistrer</button></details></section>
   ${o.regles?.length?`<section><h2>Tes règles</h2><ul>${o.regles.map(r=>`<li>${E(r)}</li>`).join('')}</ul></section>`:''}`;
+}
+
+/* --- premier démarrage --- */
+const X4=l=>l.map(([nom,series,reps,repos])=>({nom,series,reps,repos,note:''}));
+const MOD={
+  full:{nom:'Corps entier',s:3,d:'3 séances, idéal pour débuter',seances:()=>[
+    ['Corps entier A','lundi',[['Goblet squat',3,'8-12',120],['Développé couché haltères',3,'8-12',120],['Rowing haltère un bras',3,'8-12',90],['Élévations latérales',3,'12-20',60],['Gainage (secondes)',3,'30-60',60]]],
+    ['Corps entier B','mercredi',[['RDL haltères',3,'8-12',120],['Développé militaire haltères assis',3,'8-12',120],['Tirage poulie haute',3,'8-12',90],['Curl haltères debout',3,'10-12',60],['Mollets debout haltère',3,'12-15',60]]],
+    ['Corps entier C','vendredi',[['Fentes arrière haltères',3,'8-12 / jambe',120],['Pompes',3,'8-20',90],['Rowing barre',3,'8-12',120],['Extension triceps poulie',3,'10-15',60],['Relevés de jambes',3,'8-15',60]]]]},
+  hb:{nom:'Haut / Bas',s:4,d:'4 séances, bon équilibre',seances:()=>[
+    ['Bas A','lundi',[['Squat',4,'6-10',180],['RDL barre',3,'8-10',150],['Fentes arrière haltères',3,'8-12 / jambe',120],['Mollets debout haltère',4,'10-15',60]]],
+    ['Haut A','mardi',[['Développé couché barre',4,'6-10',150],['Tirage poulie haute',4,'8-10',120],['Développé militaire haltères assis',3,'8-12',120],['Curl barre EZ',3,'8-12',60],['Extension triceps poulie',3,'10-15',60]]],
+    ['Bas B','jeudi',[['Hip thrust barre',4,'8-12',120],['Goblet squat',3,'10-15',90],['RDL haltères',3,'8-12',120],['Mollets assis',4,'12-20',60],['Relevés de jambes',3,'8-15',60]]],
+    ['Haut B','vendredi',[['Développé incliné haltères',4,'8-12',120],['Rowing barre',4,'6-10',120],['Élévations latérales',4,'12-20',60],['Curl marteau haltères',3,'10-12',60],['Barre au front EZ',3,'8-12',60]]]]},
+  ppl:{nom:'Pousser / Tirer / Jambes',s:3,d:'3 séances, à répéter si tu veux en faire plus',seances:()=>[
+    ['Pousser','lundi',[['Développé couché barre',4,'6-10',150],['Développé militaire haltères assis',3,'8-12',120],['Développé incliné haltères',3,'8-12',120],['Élévations latérales',3,'12-20',60],['Extension triceps poulie',3,'10-15',60]]],
+    ['Tirer','mercredi',[['Tractions',4,'5-10',150],['Rowing barre',4,'6-10',120],['Oiseau haltères',3,'12-20',60],['Curl barre EZ',3,'8-12',60],['Curl marteau haltères',3,'10-12',60]]],
+    ['Jambes','vendredi',[['Squat',4,'6-10',180],['RDL barre',3,'8-10',150],['Hip thrust barre',3,'8-12',120],['Mollets debout haltère',4,'10-15',60],['Relevés de jambes',3,'8-15',60]]]]},
+  vide:{nom:'Partir de zéro',s:3,d:'tu crées tes séances toi-même',seances:()=>[['Séance A','',[]]]}
+};
+let nid=0;const newId=()=>'s'+Date.now().toString(36)+(nid++);
+const modele=k=>MOD[k].seances().map(([nom,jour,l])=>({id:newId(),nom,jour,exos:X4(l)}));
+const BIBLI=()=>[...new Set([...prog().seances.flatMap(p=>p.exos.map(x=>x.nom)),...Object.values(MOD).flatMap(m=>m.seances().flatMap(x=>x[2].map(y=>y[0]))),...Object.values(ALT).flat()])].sort((a,b)=>a.localeCompare(b,'fr'));
+const OB={n:0,sexe:'',act:'1.55',but:'',mod:'',exo:'Développé couché barre'};let obErr='';
+const imc=(p,t)=>p/(t/100)**2;
+/* estimation Mifflin-St Jeor, arrondie à 50 */
+function calcul(){
+  const w=N(OB.poids),h=N(OB.taille),a=N(OB.age),b=10*w+6.25*h-5*a+(OB.sexe==='h'?5:OB.sexe==='f'?-161:-78),e=b*+OB.act,k=OB.but==='masse'?e+300:OB.but==='perte'?Math.max(b,e*.85):e;
+  return{bmr:Math.ceil(b/10)*10,kcal:Math.round(k/50)*50,prot:Math.round(w*1.8/5)*5,lip:Math.round(w*.9/5)*5,pas:8000,eau:Math.max(1.5,Math.min(3.5,Math.round(w*.035*2)/2))};
+}
+const oc=(id,l,mode='decimal')=>`<div><label for="ob-${id}">${l}</label><input id="ob-${id}" data-ob="${id}" inputmode="${mode}" autocomplete="off" value="${E(OB[id]??'')}"></div>`;
+const ol=(k,l)=>`<div class="choix">${l.map(([v,n,d])=>`<button data-a="ob" data-k="${k}" data-v="${v}" class="${OB[k]===v?'pro':''}" aria-pressed="${OB[k]===v}"><b>${n}</b>${OB[k]===v?'<em>Choisi</em>':''}<span>${d}</span></button>`).join('')}</div>`;
+function vDebut(){
+  const mineur=N(OB.age)<18,g=OB.n===3?calcul():null;
+  const e=[
+    ()=>`<div class="cadre"><h2>Bienvenue</h2><p class="mut">Quelques questions pour préparer ton journal. Tout se change plus tard dans Réglages.</p></div><div class="cadre"><h2>Toi</h2><div class="ed">${oc('poids','Poids (kg)')}${oc('taille','Taille (cm)','numeric')}${oc('age','Âge','numeric')}
+      <div class="w"><label for="ob-sexe">Sexe (pour estimer tes calories)</label><select id="ob-sexe" data-ob="sexe">${[['','Je préfère ne pas dire'],['h','Homme'],['f','Femme']].map(([v,n])=>`<option value="${v}" ${v===OB.sexe?'selected':''}>${n}</option>`).join('')}</select></div>
+      <div class="w"><label for="ob-act">Activité, sport compris</label><select id="ob-act" data-ob="act">${[['1.4','Plutôt assis, peu de sport'],['1.55','Je bouge, 3 à 4 séances par semaine'],['1.75','Très actif, métier physique ou sport quotidien']].map(([v,n])=>`<option value="${v}" ${v===OB.act?'selected':''}>${n}</option>`).join('')}</select></div></div></div><p class="mut"><small>Ta taille, ton âge et ton sexe servent au calcul et ne sont pas gardés. Ton journal et tes photos sont sur ton compte : les autres comptes ne les voient pas, mais la personne qui gère la base de l'appli peut techniquement y accéder.</small></p>`,
+    ()=>`<div class="cadre"><h2>Ton objectif principal</h2>${ol('but',[['masse','Prendre du poids','Prise de muscle, léger surplus'],['perte','Perdre du poids','Doucement, en gardant le muscle'],['exo','Une performance','Une charge à atteindre sur un exercice']])}</div>${OB.but?`<div class="cadre"><div class="ed" style="grid-template-columns:repeat(2,minmax(0,1fr))">${OB.but==='exo'?`<div class="w"><label for="ob-exo">Exercice</label><input id="ob-exo" data-ob="exo" list="lib" autocomplete="off" value="${E(OB.exo)}"></div>`:''}${oc('cible','Objectif (kg)')}</div>${lib()}</div>`:''}`,
+    ()=>`<div class="cadre"><h2>Ton programme</h2><p class="mut" style="margin-bottom:10px">Un point de départ : tu pourras ajouter, retirer et renommer séances et exercices.</p>${ol('mod',Object.entries(MOD).map(([k,m])=>[k,m.nom,m.d]))}</div>`,
+    ()=>mineur?`<div class="cadre"><h2>Ta diète</h2><p>Avant 18 ans, l'appli ne propose pas de calories : ton corps grandit encore. Un médecin ou un diététicien pourra te donner des repères. Tu peux déjà suivre tes séances, ton sommeil et ton poids.</p></div>`
+     :`<div class="cadre"><h2>Ta diète par jour</h2><p class="mut" style="margin-bottom:10px">Une estimation de départ. Change ce que tu veux, puis ajuste selon ton poids au bout de 2 à 3 semaines.</p><div class="ed" style="grid-template-columns:repeat(2,minmax(0,1fr))">${oc('kcal','Calories')}${oc('prot','Protéines (g, minimum)')}${oc('lip','Lipides (g)')}<div><label>Glucides (g)</label><p class="gl" id="ob-gl">${glu()}</p></div>${oc('pas','Pas (minimum)')}${oc('eau','Eau (L, minimum)')}</div></div><p class="mut"><small>Ton corps utilise environ ${F(g.bmr)} kcal au repos : l'appli ne descend pas en dessous. En cas de grossesse, de maladie ou de rapport difficile à la nourriture, vois ça avec un professionnel de santé.</small></p>`
+  ][OB.n]();
+  return`<div class="seance debut"><div class="pts" aria-hidden="true">${[0,1,2,3].map(i=>`<i class="${i<=OB.n?'ok':''}"></i>`).join('')}</div>${obErr?`<p class="avis" role="alert" style="margin-bottom:8px">${E(obErr)}</p>`:''}${e}</div><div class="pied"><div><button data-a="obprev" ${OB.n?'':'disabled'}>Retour</button><button class="go" data-a="obnext">${OB.n===3?'Commencer':'Suivant'}</button></div></div>`;
+}
+const glu=()=>{const k=N(OB.kcal??''),p=N(OB.prot??''),l=N(OB.lip??'');return k==null||p==null||l==null?'–':'≈ '+F(Math.max(0,Math.round((k-p*4-l*9)/40)*10))};
+const lib=()=>`<datalist id="lib">${BIBLI().map(n=>`<option value="${E(n)}">`).join('')}</datalist>`;
+function obVerif(){
+  const w=N(OB.poids??''),h=N(OB.taille??''),a=N(OB.age??''),c=N(OB.cible??'');
+  if(OB.n===0){if(!w||w<30||w>300)return'Indique ton poids en kilos.';if(!h||h<120||h>230)return'Indique ta taille en centimètres.';if(!a||a<13||a>99)return'Indique ton âge (13 ans minimum).'}
+  if(OB.n===1){
+    if(!OB.but)return'Choisis un objectif.';if(!c)return'Indique ton objectif en kilos.';
+    if(OB.but==='masse'&&c<=w)return'Pour une prise de poids, l\'objectif doit être au-dessus de ton poids actuel.';
+    if(OB.but==='perte'){if(a<18)return'Avant 18 ans, une perte de poids se décide avec un médecin. Choisis plutôt une performance.';if(c>=w)return'Pour une perte de poids, l\'objectif doit être en dessous de ton poids actuel.';if(imc(c,h)<18.5)return`Cet objectif est trop bas pour ta taille. Reste au-dessus de ${F(Math.ceil(18.5*(h/100)**2))} kg, ou parles-en à un médecin.`}
+    if(OB.but==='exo'&&!OB.exo?.trim())return'Indique l\'exercice.';
+  }
+  if(OB.n===2&&!OB.mod)return'Choisis un programme de départ.';
+  if(OB.n===3&&a>=18){const k=N(OB.kcal??''),b=calcul().bmr;if(!k||k<b)return`Les calories ne peuvent pas descendre sous ${F(b)} kcal.`;if(!N(OB.prot??''))return'Indique tes protéines.';if(!N(OB.lip??''))return'Indique tes lipides.'}
+  return'';
+}
+function obFin(){
+  const w=N(OB.poids),c=N(OB.cible),adulte=N(OB.age)>=18,g=calcul(),paliers=[];
+  if(OB.but!=='exo'){const d=c-w;for(let i=1;i<=4;i++)paliers.push(Math.round((w+d*i/5)*2)/2)}
+  const cib={sommeil:[7,9]};if(adulte){const k=N(OB.kcal);Object.assign(cib,{kcal:[k,k],prot:[N(OB.prot),null]});if(N(OB.pas))cib.pas=[N(OB.pas),null];if(N(OB.eau))cib.eau=[N(OB.eau),null]}else Object.assign(cib,{pas:[g.pas,null],eau:[g.eau,null]});
+  sauve('config','objectif',{debut:auj(),but:OB.but,rythme:OB.but==='perte'?[1.5,3]:[1,1.5],seancesSem:MOD[OB.mod].s,cibles:cib,reperes:adulte?{lip:N(OB.lip)}:{},...(adulte?{plancher:g.bmr}:{}),
+    buts:[OB.but==='exo'?{type:'exo',cle:OB.exo.trim(),depart:null,cible:c}:{type:'poids',depart:w,cible:c,paliers:[...new Set([...paliers,c])]}]},1);
+  sauve('config','programme',{seances:modele(OB.mod)},1);
+  if(S.jours[auj()]?.poids==null)sauve('jours',auj(),{...clone(S.jours[auj()]||{}),poids:w},1);
+  location.hash='accueil';rendu();scrollTo(0,0);
 }
 
 /* --- rendu --- */
 const VUES={accueil:vAccueil,jour:vJour,seance:vSeance,progres:vProgres,corps:vCorps,programme:vProgramme};
 const vue=()=>{const h=location.hash.slice(1);return VUES[h]?h:'accueil'};
 function rendu(){
-  if(!pret)return;attente=false;const v=vue(),m=$('vue'),f=document.activeElement?.id,op=[...m.querySelectorAll('details[open][data-d]')].map(d=>d.dataset.d);
+  if(!pret)return;attente=false;if(!S.config.objectif){document.body.dataset.s=1;$('vue').innerHTML=vDebut();return}
+  const v=vue(),m=$('vue'),f=document.activeElement?.id,op=[...m.querySelectorAll('details[open][data-d]')].map(d=>d.dataset.d);
   document.querySelectorAll('nav a,header a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   document.body.dataset.v=v;const plein=v==='seance'&&!!actif();plein?document.body.dataset.s=1:delete document.body.dataset.s;veille(plein);ro.disconnect();m.innerHTML=VUES[v]();$('titre').textContent={accueil:'Accueil',jour:'Jour',seance:'Séance',progres:'Progrès',corps:'Corps',programme:'Réglages'}[v];
   op.forEach(d=>m.querySelector(`details[data-d="${d}"]`)?.setAttribute('open',''));
@@ -608,7 +683,8 @@ function majJour(k,val){
 }
 $('vue').addEventListener('input',e=>{
   const t=e.target,d=t.dataset;
-  if(d.c)majJour(d.c,d.c==='notes'?t.value:N(t.value));
+  if(d.ob){OB[d.ob]=t.value;if($('ob-gl'))$('ob-gl').textContent=glu()}
+  else if(d.c)majJour(d.c,d.c==='notes'?t.value:N(t.value));
   else if(d.s){const s=clone(actif());s.exos[d.i].sets[d.k][d.s]=N(t.value);sauveS(ouverte,s)}
   else if(d.q){const a=auj(),j=clone(S.jours[a]||{}),n=N(t.value);j.mens??={};if(n)j.mens[d.q]=n;else delete j.mens[d.q];if(!Object.keys(j.mens).length)delete j.mens;sauve('jours',a,Object.keys(j).length?j:null);$('evo').innerHTML=evo()}
   else if(t.id==='s-note'){const s=clone(actif());s.note=t.value;sauveS(ouverte,s)}
@@ -618,11 +694,13 @@ $('vue').addEventListener('change',e=>{
   if(t.id==='plage'){plage=t.value;graph()}
   else if(t.id==='ph-f'){if(t.files[0])phAjoute(t.files[0])}
   else if(t.id==='ph-a'||t.id==='ph-b'){if(t.id==='ph-a')phA=t.value;else phB=t.value;phMaj()}
+  else if(d.z){const p=clone(prog()),x=p.seances[d.i],n=t.value.trim();if(!n&&d.z==='nom'){t.value=x.nom;return}x[d.z]=n;sauve('config','programme',p)}
+  else if('h'in d){const o=clone(obj()),n=N(t.value);if(n)o.maxHaltere=n;else delete o.maxHaltere;sauve('config','objectif',o)}
   else if(d.p){const p=clone(prog()),x=p.seances[d.i].exos[d.k];const n=/series|repos/.test(d.p)?Math.round(N(t.value)||0):t.value.trim();if(!n&&!/note|muscle/.test(d.p)){t.value=x[d.p];return}x[d.p]=d.p==='series'?Math.min(12,n):n;sauve('config','programme',p)}
   else if(d.o){const o=clone(obj());const n=N(t.value);if(!n){t.value=V(o[d.o]);return}o[d.o]=n;sauve('config','objectif',o)}
   else if(d.e){const o=clone(obj());o.reperes={...o.reperes,[d.e]:N(t.value)};sauve('config','objectif',o);if($('e-gluc'))$('e-gluc').placeholder='auto : '+(repere('gluc')??'–')}
   else if(d.b){const l=clone(buts()),b=l[d.i];if(d.b==='paliers')b.paliers=t.value.split(/[\s;]+/).map(N).filter(Boolean);else if(d.b==='type'){b.type=t.value;b.depart=null;b.paliers=[];b.cle=b.type==='exo'?prog().seances[0]?.exos[0]?.nom||'Développé couché barre':b.type==='mens'?'bras':undefined}else if(d.b==='cle'){b.cle=t.value;b.depart=null}else{const n=N(t.value);if(d.b==='cible'&&!n||n!=null&&n===(d.b==='cible'?b.depart:b.cible)){t.value=V(b[d.b]);return}b[d.b]=n}majButs(l);if(/type|cle/.test(d.b)){t.blur();rendu()}}
-  else if(d.t){const o=clone(obj());(o.cibles??={})[d.t]??=[0,null];o.cibles[d.t][d.n]=N(t.value);if(o.cibles[d.t][0]==null)delete o.cibles[d.t];sauve('config','objectif',o)}
+  else if(d.t){const o=clone(obj()),pl=o.plancher;if(d.t==='kcal'&&pl&&N(t.value)!=null&&N(t.value)<pl){t.value=V(o.cibles?.kcal?.[d.n]);toast(`Pas sous ${F(pl)} kcal : c'est ce que ton corps utilise au repos.`);return}(o.cibles??={})[d.t]??=[0,null];o.cibles[d.t][d.n]=N(t.value);if(o.cibles[d.t][0]==null)delete o.cibles[d.t];sauve('config','objectif',o)}
 });
 
 /* --- minuteur --- */
@@ -699,6 +777,14 @@ const A={
   suppr(d){const id=d.id,v=S.seances[id];if(brouillon?.id===id){A.fermer();return}sauve('seances',id,null,1);ouverte=null;A.stop();rendu();toast('Séance supprimée.',()=>sauve('seances',id,v,1))},
   haut(d){bouge(d,-1)},bas(d){bouge(d,1)},
   pdel(d){const v=prog(),p=clone(v);p.seances[d.i].exos.splice(d.k,1);sauve('config','programme',p,1);fermeDet();rendu();toast('Exercice retiré.',()=>sauve('config','programme',v,1))},
+  ob(d){OB[d.k]=d.v;obErr='';rendu()},
+  obprev(){obErr='';OB.n=Math.max(0,OB.n-1);rendu();scrollTo(0,0)},
+  obnext(){obErr=obVerif();if(obErr){rendu();scrollTo(0,0);return}if(OB.n===3){obFin();return}OB.n++;if(OB.n===3){const g=calcul();for(const k of['kcal','prot','lip','pas','eau'])OB[k]=V(g[k])}rendu();scrollTo(0,0)},
+  sadd(){const p=clone(prog());p.seances.push({id:newId(),nom:'Nouvelle séance',jour:'',exos:[]});sauve('config','programme',p,1);fermeDet();rendu();const e=$('vue').querySelector(`details[data-d="s${p.seances.length-1}"]`);e.open=true;e.scrollIntoView({block:'center'})},
+  sdel(d){const v=prog(),p=clone(v),n=p.seances[d.i].nom;p.seances.splice(d.i,1);sauve('config','programme',p,1);fermeDet();rendu();toast(`${n} supprimée du programme.`,()=>sauve('config','programme',v,1))},
+  shaut(d){const p=clone(prog()),l=p.seances,i=+d.i;[l[i-1],l[i]]=[l[i],l[i-1]];sauve('config','programme',p,1);fermeDet();rendu()},
+  smod(d){const v=prog(),o=obj();sauve('config','programme',{seances:modele(d.k)},1);sauve('config','objectif',{...clone(o),seancesSem:MOD[d.k].s},1);fermeDet();rendu();toast(`Programme remplacé : ${MOD[d.k].nom}.`,()=>{sauve('config','programme',v,1);sauve('config','objectif',o,1)})},
+  async mdp(){const e=$('mdp-1');if(e.value.length<8){toast('8 caractères minimum.');return}try{await (await window.claude.use('compte')).mdp(e.value);e.value='';fermeDet();toast('Mot de passe changé.')}catch{toast('Mot de passe refusé. Vérifie ta connexion ou choisis-en un plus long.')}},
   padd(d){const p=clone(prog()),l=p.seances[d.i].exos;l.push({nom:'Nouvel exercice',series:3,reps:'8-12',repos:90,note:''});sauve('config','programme',p,1);rendu();$('vue').querySelector(`details[data-d="${d.i}-${l.length-1}"]`).open=true},
   plus15(){if(fin<Date.now())fin=Date.now();repos(Math.ceil((fin-Date.now())/1000)+15,$('rl').textContent.replace(/^Repos, /,''))},
   stop(){clearInterval(tic);$('repos').hidden=true},
