@@ -216,7 +216,11 @@ function sauve(col,id,data,vite){
   pend[p]=data===null?null:clone(data);
   clearTimeout(tempo[p]);tempo[p]=setTimeout(()=>vide(p),vite?0:600);
 }
-addEventListener('pagehide',()=>{for(const p in pend)vide(p)});
+const pousse=()=>{for(const p in pend){clearTimeout(tempo[p]);vide(p)}};
+/* quitter un champ sans le valider ne perd rien */
+const valideChamp=()=>{const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.type!=='password')a.blur()};
+addEventListener('pagehide',()=>{valideChamp();pousse()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){valideChamp();pousse()}});
 
 /* --- calculs --- */
 const valide=s=>!!s.fin||s.exos.filter(x=>x.sets.some(t=>t.ok)).length>=2;
@@ -582,6 +586,7 @@ function cibHtml(){return dans(lunQ(),()=>{
   <p class="mut" style="margin:10px 0"><small>Un chiffre précis : le même en min et en max. Glucides vides : le reste des calories.</small></p>
   ${[['kcal','Calories'],['prot','Protéines (g)'],['pas','Pas'],['eau','Eau (L)'],['sommeil','Sommeil (h)']].map(([k,n])=>`<div class="ed" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:8px">${ch('t-'+k+'0',n+' min',c[k]?.[0],`data-t="${k}" data-n="0"`)}${ch('t-'+k+'1',n+' max',c[k]?.[1],`data-t="${k}" data-n="1"`)}</div>`).join('')}
   <div class="ed" style="grid-template-columns:repeat(2,minmax(0,1fr))">${ch('e-lip','Lipides (g)',repere('lip'),'data-e="lip"')}${ch('e-gluc','Glucides (g)',p.reperes?.gluc,`data-e="gluc" placeholder="auto : ${repere('gluc')??'–'}"`)}</div>
+  <button class="go" data-a="save" style="margin:12px 0;width:100%">Enregistrer</button>
   ${pl.length?`<details data-d="hist"><summary>Historique des calories</summary>${[...pl].reverse().map(x=>`<div class="lig"><span>Dès le ${dc(x.des)}</span><b>${kc(x)} kcal</b>${x.des>lundi(auj())?`<button class="lk" data-a="plandel" data-des="${x.des}">Annuler</button>`:''}</div>`).join('')}<div class="lig"><span>Avant</span><b>${kc(obj())} kcal</b></div></details>`:''}`;
 })}
 function vProgramme(){
@@ -591,18 +596,18 @@ function vProgramme(){
    <div class="w"><label for="b-${i}-type">Type</label><select id="b-${i}-type" data-b="type" data-i="${i}">${Object.entries(TB).map(([k,n])=>`<option value="${k}" ${k===b.type?'selected':''}>${n}</option>`).join('')}</select></div>
    ${b.type==='poids'?'':`<div class="w"><label for="b-${i}-cle">${b.type==='exo'?'Exercice':'Mesure'}</label><select id="b-${i}-cle" data-b="cle" data-i="${i}">${(b.type==='exo'?[...new Set([b.cle,...P.seances.flatMap(p=>p.exos.map(x=>x.nom))])].map(n=>[n,n]):ME).map(([k,n])=>`<option value="${E(k)}" ${k===b.cle?'selected':''}>${E(n)}</option>`).join('')}</select></div>`}
    ${ch(`b-${i}-depart`,`Départ (${g.u}, vide = 1re mesure)`,V(b.depart),`data-b="depart" data-i="${i}" inputmode="decimal"`)}${ch(`b-${i}-cible`,`Arrivée (${g.u})`,V(b.cible),`data-b="cible" data-i="${i}" inputmode="decimal"`)}
-   <div class="w">${ch(`b-${i}-paliers`,'Disques (paliers séparés par un espace, vide = automatiques)',(b.paliers||[]).map(V).join(' '),`data-b="paliers" data-i="${i}"`)}</div></div><div class="row" style="margin-top:8px">${i?`<button data-a="butun" data-i="${i}">Mettre en premier</button>`:''}${buts().length>1?`<button class="lk" data-a="butdel" data-i="${i}">Supprimer</button>`:''}</div></details>`}).join('')}<button class="lk" data-a="butadd">Ajouter un objectif</button></section>`;
+   <div class="w">${ch(`b-${i}-paliers`,'Disques (paliers séparés par un espace, vide = automatiques)',(b.paliers||[]).map(V).join(' '),`data-b="paliers" data-i="${i}"`)}</div></div><div class="row" style="margin-top:8px"><button class="go" data-a="save">Enregistrer</button>${i?`<button data-a="butun" data-i="${i}">Mettre en premier</button>`:''}${buts().length>1?`<button class="lk" data-a="butdel" data-i="${i}">Supprimer</button>`:''}</div></details>`}).join('')}<button class="lk" data-a="butadd">Ajouter un objectif</button></section>`;
   return obs+`<section id="cib">${cibHtml()}</section>`+`${P.reprise&&auj()<=P.reprise.jusqu?`<section><p class="avis">Reprise des jambes jusqu'au ${dc(P.reprise.jusqu)} : ${P.reprise.series} séries par exercice sur les séances Bas, sans aller à l'échec.</p></section>`:''}
-  ${P.seances.map((p,i)=>`<section><details class="tits" data-d="s${i}"><summary><b>${E(p.nom)}</b><span class="r mut">${E(p.jour||'')}</span></summary><div class="ed" style="grid-template-columns:repeat(2,minmax(0,1fr))">${ch(`z-${i}-nom`,'Nom',p.nom,`data-z="nom" data-i="${i}"`)}${ch(`z-${i}-jour`,'Jour conseillé',p.jour||'',`data-z="jour" data-i="${i}"`)}</div><div class="row" style="margin-top:8px">${i?`<button data-a="shaut" data-i="${i}">Monter</button>`:''}<button class="lk" data-a="sdel" data-i="${i}">Supprimer la séance</button></div></details>${p.exos.map((x,k)=>`<details data-d="${i}-${k}"><summary>${E(x.nom)}<span class="r">${E(x.series)} × ${E(x.reps)}</span></summary><div class="ed">
+  ${P.seances.map((p,i)=>`<section><details class="tits" data-d="s${i}"><summary><b>${E(p.nom)}</b><span class="r mut">${E(p.jour||'')}</span></summary><div class="ed" style="grid-template-columns:repeat(2,minmax(0,1fr))">${ch(`z-${i}-nom`,'Nom',p.nom,`data-z="nom" data-i="${i}"`)}${ch(`z-${i}-jour`,'Jour conseillé',p.jour||'',`data-z="jour" data-i="${i}"`)}</div><div class="row" style="margin-top:8px"><button class="go" data-a="save">Enregistrer</button>${i?`<button data-a="shaut" data-i="${i}">Monter</button>`:''}<button class="lk" data-a="sdel" data-i="${i}">Supprimer la séance</button></div></details>${p.exos.map((x,k)=>`<details data-d="${i}-${k}"><summary>${E(x.nom)}<span class="r">${E(x.series)} × ${E(x.reps)}</span></summary><div class="ed">
    <div class="w">${ch(`p-${i}-${k}-nom`,'Exercice',x.nom,`data-p="nom" data-i="${i}" data-k="${k}" list="lib"`)}</div>
    ${ch(`p-${i}-${k}-series`,'Séries',x.series,`data-p="series" data-i="${i}" data-k="${k}" inputmode="numeric"`)}${ch(`p-${i}-${k}-reps`,'Reps',x.reps,`data-p="reps" data-i="${i}" data-k="${k}"`)}${ch(`p-${i}-${k}-repos`,'Repos (s)',x.repos,`data-p="repos" data-i="${i}" data-k="${k}" inputmode="numeric"`)}
    <div class="w"><label for="p-${i}-${k}-muscle">Muscle (pour le volume)</label><select id="p-${i}-${k}-muscle" data-p="muscle" data-i="${i}" data-k="${k}"><option value="">Automatique${muscles({nom:x.nom})[0]?' : '+muscles({nom:x.nom})[0]:''}</option>${GR.map(g=>`<option ${g===x.muscle?'selected':''}>${g}</option>`).join('')}</select></div>
    <div class="w">${ch(`p-${i}-${k}-note`,'Note',x.note||'',`data-p="note" data-i="${i}" data-k="${k}"`)}</div></div>
-   <div class="row" style="margin-top:8px"><button data-a="haut" data-i="${i}" data-k="${k}">Monter</button><button data-a="bas" data-i="${i}" data-k="${k}">Descendre</button><button class="lk" data-a="pdel" data-i="${i}" data-k="${k}">Retirer</button></div></details>`).join('')}
+   <div class="row" style="margin-top:8px"><button class="go" data-a="save">Enregistrer</button><button data-a="haut" data-i="${i}" data-k="${k}">Monter</button><button data-a="bas" data-i="${i}" data-k="${k}">Descendre</button><button class="lk" data-a="pdel" data-i="${i}" data-k="${k}">Retirer</button></div></details>`).join('')}
    <button class="lk" data-a="padd" data-i="${i}">Ajouter un exercice</button></section>`).join('')}${lib()}
   <section><h2>Mes séances</h2><button data-a="sadd">Ajouter une séance</button>
    <details data-d="mod"><summary>Repartir d'un modèle</summary><p class="mut" style="margin-bottom:8px">Remplace tout ton programme. Tes séances déjà notées sont gardées.</p><div class="choix">${Object.entries(MOD).map(([k,m])=>`<button data-a="smod" data-k="${k}"><b>${m.nom}</b><span>${m.d}</span></button>`).join('')}</div></details></section>
-  <section><h2>Entraînement</h2><div class="ed" style="grid-template-columns:repeat(2,minmax(0,1fr))">${ch('o-sem','Séances par semaine',V(o.seancesSem||4),'data-o="seancesSem"')}${ch('h-max','Haltère max (kg)',V(o.maxHaltere),'data-h inputmode="decimal"')}</div></section>
+  <section><h2>Entraînement</h2><div class="ed" style="grid-template-columns:repeat(2,minmax(0,1fr))">${ch('o-sem','Séances par semaine',V(o.seancesSem||4),'data-o="seancesSem"')}${ch('h-max','Haltère max (kg)',V(o.maxHaltere),'data-h inputmode="decimal"')}</div><button class="go" data-a="save" style="margin-top:12px;width:100%">Enregistrer</button></section>
   <section><h2>Mon compte</h2><details data-d="mdp"><summary>Changer mon mot de passe</summary><label for="mdp-1" class="mut">Nouveau mot de passe (8 caractères minimum)</label><input type="password" id="mdp-1" autocomplete="new-password"><button data-a="mdp" style="margin-top:8px">Enregistrer</button></details></section>
   ${o.regles?.length?`<section><h2>Tes règles</h2><ul>${o.regles.map(r=>`<li>${E(r)}</li>`).join('')}</ul></section>`:''}`;
 }
@@ -695,7 +700,7 @@ function rendu(){
 let verrou=null;async function veille(oui){try{if(oui&&!verrou&&!document.hidden&&navigator.wakeLock){verrou=1;verrou=await navigator.wakeLock.request('screen');verrou.addEventListener('release',()=>verrou=null)}else if(!oui&&verrou?.release)verrou.release()}catch{verrou=null}}
 document.addEventListener('visibilitychange',()=>veille(!!document.body.dataset.s));
 const enSaisie=()=>/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)&&$('vue').contains(document.activeElement);
-addEventListener('hashchange',()=>{if(vue()==='corps')phErr='',ph=null;rendu();scrollTo(0,0)});
+addEventListener('hashchange',()=>{valideChamp();if(vue()==='corps')phErr='',ph=null;rendu();scrollTo(0,0)});
 $('vue').addEventListener('focusout',()=>setTimeout(()=>{if(attente&&!enSaisie())rendu()},50));
 
 /* --- saisies --- */
@@ -720,7 +725,8 @@ $('vue').addEventListener('change',e=>{
   else if(t.id==='ph-a'||t.id==='ph-b'){if(t.id==='ph-a')phA=t.value;else phB=t.value;phMaj()}
   else if(d.z){const p=clone(prog()),x=p.seances[d.i],n=t.value.trim();if(!n&&d.z==='nom'){t.value=x.nom;return}x[d.z]=n;sauve('config','programme',p)}
   else if('h'in d){const o=clone(obj()),n=N(t.value);if(n)o.maxHaltere=n;else delete o.maxHaltere;sauve('config','objectif',o)}
-  else if(d.p){const p=clone(prog()),x=p.seances[d.i].exos[d.k];const n=/series|repos/.test(d.p)?Math.round(N(t.value)||0):t.value.trim();if(!n&&!/note|muscle/.test(d.p)){t.value=x[d.p];return}x[d.p]=d.p==='series'?Math.min(12,n):n;sauve('config','programme',p)}
+  else if(d.p){const p=clone(prog()),x=p.seances[d.i].exos[d.k];const n=/series|repos/.test(d.p)?Math.round(N(t.value)||0):t.value.trim();if(!n&&!/note|muscle/.test(d.p)){t.value=x[d.p];return}const v=d.p==='series'?Math.min(12,n):n,avant=x.nom;if((x[d.p]??'')===v)return;x[d.p]=v;sauve('config','programme',p);
+    const m=t.closest('details')?.querySelector('summary');if(m)m.innerHTML=`${E(x.nom)}<span class="r">${E(x.series)} × ${E(x.reps)}</span>`;if(d.p==='nom')suitSeance(p.seances[d.i].id,avant,x)}
   else if(d.o){const o=clone(obj());const n=N(t.value);if(!n){t.value=V(o[d.o]);return}o[d.o]=n;sauve('config','objectif',o)}
   else if(d.e){majPlan(p=>{const n=N(t.value);if(n==null)delete p.reperes[d.e];else p.reperes[d.e]=n});cibMaj()}
   else if(d.b){const l=clone(buts()),b=l[d.i];if(d.b==='paliers')b.paliers=t.value.split(/[\s;]+/).map(N).filter(Boolean);else if(d.b==='type'){b.type=t.value;b.depart=null;b.paliers=[];b.cle=b.type==='exo'?prog().seances[0]?.exos[0]?.nom||'Développé couché barre':b.type==='mens'?'bras':undefined}else if(d.b==='cle'){b.cle=t.value;b.depart=null}else{const n=N(t.value);if(d.b==='cible'&&!n||n!=null&&n===(d.b==='cible'?b.depart:b.cible)){t.value=V(b[d.b]);return}b[d.b]=n}majButs(l);if(/type|cle/.test(d.b)){t.blur();rendu()}}
@@ -802,6 +808,11 @@ const A={
   suppr(d){const id=d.id,v=S.seances[id];if(brouillon?.id===id){A.fermer();return}sauve('seances',id,null,1);ouverte=null;A.stop();rendu();toast('Séance supprimée.',()=>sauve('seances',id,v,1))},
   haut(d){bouge(d,-1)},bas(d){bouge(d,1)},
   pdel(d){const v=prog(),p=clone(v);p.seances[d.i].exos.splice(d.k,1);sauve('config','programme',p,1);fermeDet();rendu();toast('Exercice retiré.',()=>sauve('config','programme',v,1))},
+  save(d,b){
+    const det=b.closest('details'),a=document.activeElement;if(a&&a!==b)a.blur();
+    if(det?.isConnected)det.querySelectorAll('[data-p],[data-z]').forEach(e=>e.dispatchEvent(new Event('change',{bubbles:true})));
+    pousse();fermeDet();rendu();toast(navigator.onLine===false?'Gardé sur le téléphone, envoi au retour du réseau.':'Enregistré.');
+  },
   quand(d){quand=+d.q;cibMaj()},
   kcal(d){
     const pl=obj().plancher,k=dans(lunQ(),()=>brut('kcal'));if(pl&&k[0]+ +d.n<pl){toast(`Pas sous ${F(pl)} kcal : c'est ce que ton corps utilise au repos.`);return}
@@ -825,6 +836,11 @@ const A={
 };
 const majButs=l=>sauve('config','objectif',{...clone(obj()),buts:clone(l)},1);
 function cibMaj(){const f=document.activeElement?.id,o=$('cib')?.querySelector('details')?.open;$('cib').innerHTML=cibHtml();if(o)$('cib').querySelector('details')?.setAttribute('open','');if(f&&$(f))$(f).focus({preventScroll:true})}
+/* un exercice renommé change aussi dans la séance du jour, tant qu'aucune de ses séries n'est faite */
+function suitSeance(sid,avant,x){
+  const l=[];if(brouillon?.s.sid===sid)l.push([brouillon.id,brouillon.s]);const id=auj()+'-'+sid;if(S.seances[id]&&!S.seances[id].fin)l.push([id,S.seances[id]]);
+  for(const[k,v]of l){const s=clone(v),e=s.exos.find(e=>e.nom===avant&&!e.sets.some(t=>t.ok));if(!e)continue;e.nom=x.nom;const kg=conseil(e,sid,k).kg;e.sets.forEach(t=>{t.kg=kg;t.reps=null});sauveS(k,s,1)}
+}
 const fermeDet=()=>$('vue').querySelectorAll('details[open]').forEach(d=>d.open=false);
 function bouge(d,s){const p=clone(prog()),l=p.seances[d.i].exos,a=+d.k,b=a+s;if(b<0||b>=l.length)return;[l[a],l[b]]=[l[b],l[a]];sauve('config','programme',p,1);fermeDet();rendu();$('vue').querySelector(`details[data-d="${d.i}-${b}"]`).open=true}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&(pret||b.dataset.a==='stop'))A[b.dataset.a](b.dataset,b)});
